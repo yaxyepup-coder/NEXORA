@@ -70,21 +70,21 @@
 </div></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 <script>
-const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const SUPABASE_URL='https://evydjprfnnsfqpkrccup.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_uGmO1m16Yh5G1CTcFML3Vw_H1xozPpm';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentUser=null,authMode='signup';
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2400)};
-function go(page){$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));$$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const names={home:'Good evening ✨',explore:'Explore the world',communities:'Find your community',messages:'Your messages',notifications:'Notifications',profile:'Your profile'};$('#pageTitle').textContent=names[page]||'NEXORA';window.scrollTo({top:0,behavior:'smooth'});}
-$$('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));$$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));$('#discoverBtn').onclick=()=>go('explore');$('#searchJump').onclick=()=>go('explore');
+function go(page){all('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));all('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const names={home:'Good evening ✨',explore:'Explore the world',communities:'Find your community',messages:'Your messages',notifications:'Notifications',profile:'Your profile'};$('#pageTitle').textContent=names[page]||'NEXORA';window.scrollTo({top:0,behavior:'smooth'});}
+all('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));all('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));$('#discoverBtn').onclick=()=>go('explore');$('#searchJump').onclick=()=>go('explore');
 const modal=$('#modal');function openModal(){modal.classList.add('open');setTimeout(()=>$('#postText').focus(),100)}function closeModal(){modal.classList.remove('open')}
 $('#createBtn').onclick=$('#mobileCreate').onclick=$('#quickCreate').onclick=openModal;$('#quickPost').addEventListener('keydown',e=>{if(e.key==='Enter')openModal()});$('#quickPost').onclick=openModal;$('#closeModal').onclick=closeModal;modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('#publish').onclick=()=>{if(!currentUser){closeModal();openAuth('signup');toast('Sign in to publish to NEXORA.');return}const text=$('#postText').value.trim();if(!text){toast('Write something first.');return}const post=document.createElement('article');post.className='post';post.innerHTML='<div class="post-head"><div class="avatar">Y</div><div class="meta"><b>You</b><small>Just now · saved on this device</small></div></div><p class="post-text">'+escapeHTML(text)+'</p><div class="post-actions"><button class="like">♡ <span>0</span></button><button class="comment">◯ Comment</button><button class="share">↗ Share</button></div>';$('#feed').prepend(post);$('#postText').value='';$('#quickPost').value='';closeModal();bindPost(post);toast('Post added on this device. Connect your account to publish globally.');go('home')};
 function bindPost(root){root.querySelector('.like')?.addEventListener('click',e=>{const b=e.currentTarget;b.classList.toggle('liked');const s=b.querySelector('span');s.textContent=Number(s.textContent)+(b.classList.contains('liked')?1:-1);b.firstChild.textContent=b.classList.contains('liked')?'♥ ':'♡ '});root.querySelector('.comment')?.addEventListener('click',()=>toast('Comments will be available with connected accounts.'));root.querySelector('.share')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);toast('Page link copied.')}catch{toast('Share link: '+location.href)}})}
-$$('.post').forEach(bindPost);$$('.follow').forEach(b=>b.addEventListener('click',()=>{b.textContent=b.textContent==='Following'?'Follow':b.textContent==='Join'?'Joined':'Following';toast('Saved locally. Account sync comes next.')}));$('#addStory').onclick=()=>toast('Stories are on the roadmap.');$('#communityCreate').onclick=()=>toast('Community creation will be enabled with accounts.');$('#feedFilter').onclick=()=>toast('Your feed is showing recommended posts.');$('#explorePeople').innerHTML=['Nadia Yusuf','Omar Hassan','Layla Ahmed'].map((n,i)=>'<div class="people"><div class="avatar">'+n[0]+'</div><div class="details"><b>'+n+'</b><small>Suggested for you</small></div><button class="follow">Follow</button></div>').join('');$$('#explorePeople .follow').forEach(b=>b.onclick=()=>{b.textContent='Following';toast('Saved locally.')});
+all('.post').forEach(bindPost);all('.follow').forEach(b=>b.addEventListener('click',()=>{b.textContent=b.textContent==='Following'?'Follow':b.textContent==='Join'?'Joined':'Following';toast('Saved locally. Account sync comes next.')}));$('#addStory').onclick=()=>toast('Stories are on the roadmap.');$('#communityCreate').onclick=()=>toast('Community creation will be enabled with accounts.');$('#feedFilter').onclick=()=>toast('Your feed is showing recommended posts.');$('#explorePeople').innerHTML=['Nadia Yusuf','Omar Hassan','Layla Ahmed'].map((n,i)=>'<div class="people"><div class="avatar">'+n[0]+'</div><div class="details"><b>'+n+'</b><small>Suggested for you</small></div><button class="follow">Follow</button></div>').join('');all('#explorePeople .follow').forEach(b=>b.onclick=()=>{b.textContent='Following';toast('Saved locally.')});
 
 const authModal=$('#authModal'),authForm=$('#authForm');
 function openAuth(mode='signup'){authMode=mode;authModal.classList.add('open');authModal.setAttribute('aria-hidden','false');$('#authStatus').textContent='';$('#authForm').reset();renderAuthMode();setTimeout(()=>$('#authEmail').focus(),100)}
@@ -105,10 +105,10 @@ async function syncProfile(user){
     if(createError)throw createError;profile=created;
   }
   const label=profile.display_name||profile.username||'Your account';
-  $$('.mini-profile b').forEach(x=>x.textContent=label);
-  $$('.mini-profile small').forEach(x=>x.textContent='@'+(profile.username||'member'));
-  $$('.mini-profile .avatar').forEach(x=>x.textContent=label.slice(0,1).toUpperCase());
-  $$('.composer .avatar').forEach(x=>x.textContent=label.slice(0,1).toUpperCase());
+  all('.mini-profile b').forEach(x=>x.textContent=label);
+  all('.mini-profile small').forEach(x=>x.textContent='@'+(profile.username||'member'));
+  all('.mini-profile .avatar').forEach(x=>x.textContent=label.slice(0,1).toUpperCase());
+  all('.composer .avatar').forEach(x=>x.textContent=label.slice(0,1).toUpperCase());
   $('#authLaunch').textContent='Sign out';
   const hero=$('#page-profile .hero');if(hero){hero.querySelector('h2').textContent=label;hero.querySelector('p').textContent='@'+(profile.username||'member')+(profile.bio?' · '+profile.bio:'')}
 }
@@ -135,7 +135,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   currentUser=session?.user||null;
   $('#authLaunch').textContent=currentUser?'Sign out':'Sign in';
   if(currentUser&&event==='SIGNED_IN')setTimeout(()=>syncProfile(currentUser).catch(e=>toast('Profile setup: '+e.message)),0);
-  if(!currentUser){$$('.mini-profile b').forEach(x=>x.textContent='Your profile');$$('.mini-profile small').forEach(x=>x.textContent='Welcome to NEXORA')}
+  if(!currentUser){all('.mini-profile b').forEach(x=>x.textContent='Your profile');all('.mini-profile small').forEach(x=>x.textContent='Welcome to NEXORA')}
 });
 (async()=>{const {data:{session}}=await supabaseClient.auth.getSession();currentUser=session?.user||null;if(currentUser){try{await syncProfile(currentUser)}catch(e){toast('Profile could not load: '+e.message)}}})();
 
