@@ -120,7 +120,7 @@ authForm.addEventListener('submit',async e=>{
     if(authMode==='signup'){
       const username=$('#authUsername').value.trim().toLowerCase(),displayName=$('#authName').value.trim()||username;
       if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error('Username must be 3–24 characters: letters, numbers or underscores.');
-      const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{username,display_name:displayName}}});
+      const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{username,display_name:displayName}}});
       if(error)throw error;
       if(data.session&&data.user){currentUser=data.user;await syncProfile(data.user);closeAuth();toast('Your NEXORA account is ready.')}
       else{showAuthStatus('Account created. Check your email and confirm your address, then return here to sign in.');authMode='signin';renderAuthMode()}
@@ -128,7 +128,7 @@ authForm.addEventListener('submit',async e=>{
       const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
       if(error)throw error;currentUser=data.user;await syncProfile(data.user);closeAuth();toast('Welcome back to NEXORA.');
     }
-  }catch(error){showAuthStatus(error.message||'Something went wrong. Please try again.',true)}
+  }catch(error){if(authMode==='signin'&&(error.code==='email_not_confirmed'||/email not confirmed/i.test(error.message||''))){showAuthStatus('Your email still needs confirmation. We can send another confirmation email.');const resend=document.createElement('button');resend.type='button';resend.className='auth-switch';resend.textContent='Resend confirmation email';resend.onclick=async()=>{resend.disabled=true;const {error:resendError}=await supabaseClient.auth.resend({type:'signup',email});showAuthStatus(resendError?resendError.message:'Confirmation email sent. Check your inbox and spam folder.',!!resendError);resend.disabled=false};$('#authStatus').appendChild(resend)}else showAuthStatus(error.message||'Something went wrong. Please try again.',true)}
   finally{submit.disabled=false;renderAuthMode()}
 });
 supabaseClient.auth.onAuthStateChange((event,session)=>{
