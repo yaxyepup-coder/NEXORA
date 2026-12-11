@@ -105,10 +105,10 @@ async function syncProfile(user){
     if(createError)throw createError;profile=created;
   }
   const label=profile.display_name||profile.username||'Your account';
-  $('.mini-profile b').forEach(x=>x.textContent=label);
-  $('.mini-profile small').forEach(x=>x.textContent='@'+(profile.username||'member'));
-  $('.mini-profile .avatar').forEach(x=>x.textContent=label.slice(0,1).toUpperCase());
-  $('.composer .avatar').forEach(x=>x.textContent=label.slice(0,1).toUpperCase());
+  $$('.mini-profile b').forEach(x=>x.textContent=label);
+  $$('.mini-profile small').forEach(x=>x.textContent='@'+(profile.username||'member'));
+  $$('.mini-profile .avatar').forEach(x=>x.textContent=label.slice(0,1).toUpperCase());
+  $$('.composer .avatar').forEach(x=>x.textContent=label.slice(0,1).toUpperCase());
   $('#authLaunch').textContent='Sign out';
   const hero=$('#page-profile .hero');if(hero){hero.querySelector('h2').textContent=label;hero.querySelector('p').textContent='@'+(profile.username||'member')+(profile.bio?' · '+profile.bio:'')}
 }
@@ -135,7 +135,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   currentUser=session?.user||null;
   $('#authLaunch').textContent=currentUser?'Sign out':'Sign in';
   if(currentUser&&event==='SIGNED_IN')setTimeout(()=>syncProfile(currentUser).catch(e=>toast('Profile setup: '+e.message)),0);
-  if(!currentUser){$('.mini-profile b').forEach(x=>x.textContent='Your profile');$('.mini-profile small').forEach(x=>x.textContent='Welcome to NEXORA')}
+  if(!currentUser){$$('.mini-profile b').forEach(x=>x.textContent='Your profile');$$('.mini-profile small').forEach(x=>x.textContent='Welcome to NEXORA')}
 });
 (async()=>{const {data:{session}}=await supabaseClient.auth.getSession();currentUser=session?.user||null;if(currentUser){try{await syncProfile(currentUser)}catch(e){toast('Profile could not load: '+e.message)}}})();
 
