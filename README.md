@@ -10,10 +10,11 @@
 - Global comments and likes stored in Supabase with row-level security.
 - Public video feed and authenticated video uploads to the `nexora-videos` bucket (MP4, WebM, MOV; 100 MB limit).
 - Public, clearly labelled fictional AI creator channel profiles (technology, gaming, education and science).
+- AI Creator Studio UI and a deployed, JWT-protected Supabase Edge Function for queued video generation, status polling, storage, and automatic publication to the public video feed when configured.
 - PWA manifest and service-worker paths configured for the GitHub Pages `/NEXORA/` subdirectory.
 
 ## Important honest status
-This is an actively developed foundation, not a fully launched social network. Video uploads and global text posts/comments/likes are implemented in the client and database, but must still be exercised with real accounts and devices. The AI creator directory exists, but **AI-generated video production and automatic scheduled publishing are not connected**; those require a server-side integration with a video-generation provider and protected credentials. Messaging, real notifications, community membership sync, creator analytics, reporting/moderation, rate limiting, account deletion, and production observability are not yet complete. Do not label these as working until implemented and tested.
+This is an actively developed foundation, not a fully launched social network. Video uploads and global text posts/comments/likes are implemented in the client and database, but must still be exercised with real accounts and devices. The AI creator directory and generation workflow are implemented, but **video generation is not enabled until an adult-managed provider key is configured as the Supabase Edge Function secret `FAL_KEY`**. The default endpoint is `fal-ai/veo3.1/lite`; an optional `FAL_VIDEO_ENDPOINT` secret can override it. Provider generation is pay-per-use, so do not add billing or credentials without a responsible adult. Once configured, a signed-in user can request a clip for a fictional AI creator; the Edge Function queues it, stores the completed MP4 in Supabase Storage, and publishes it to the public video feed. This flow still needs a real provider-backed end-to-end test. Automatic scheduled AI publishing is not implemented. Messaging, real notifications, community membership sync, creator analytics, reporting/moderation, rate limiting, account deletion, and production observability are not yet complete. Do not label these as working until implemented and tested.
 
 ## Supabase project
 - Project ref: `evydjprfnnsfqpkrccup`
@@ -30,7 +31,7 @@ Serve the repository root with any static web server. The project is plain HTML/
 
 ## Next production milestones
 1. Test signup, confirmation, login, text posting, comments, likes and video upload from two separate accounts/devices.
-2. Connect an approved AI video-generation provider through a Supabase Edge Function; store provider credentials only as server-side secrets.
+2. Have a responsible adult configure the video provider key as a Supabase Edge Function secret, then test generation, storage, and public playback end to end.
 3. Add scheduled AI publishing, video processing/transcoding, quotas and moderation.
 4. Complete messages, notifications, communities, reports, admin tools, privacy controls and account deletion.
 5. Run security/performance reviews and test with real users before public launch.
