@@ -13,6 +13,42 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 .auth-launch{border:0;background:#0b9b68;color:#fff;padding:11px 15px;border-radius:12px;font-weight:800;box-shadow:0 8px 20px #0b9b6825}
+.theme-toggle{font-size:18px;font-weight:800}
+.people-search-results{display:grid;gap:8px;margin:0 0 16px}
+.person-result{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--white);border:1px solid var(--line);border-radius:14px;min-width:0}
+.person-result .avatar{flex:none;overflow:hidden}.person-result .avatar img{width:100%;height:100%;object-fit:cover}
+.person-result .person-info{min-width:0;flex:1}.person-result b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.person-result small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.person-result button{border:0;background:#e5f5eb;color:#087b52;padding:8px 11px;border-radius:10px;font-weight:800;font-size:11px;flex:none}
+.search-hint,.dm-hint{font-size:12px;color:var(--muted);padding:12px}
+.dm-secure-label{font-size:10px;color:var(--green);font-weight:800;letter-spacing:.8px}
+.dm-layout{display:grid;grid-template-columns:minmax(190px, .75fr) minmax(0,1.5fr);gap:14px;min-height:510px}
+.dm-sidebar,.dm-thread{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:13px;min-width:0}
+.dm-list-heading{font:700 13px 'Space Grotesk';margin:16px 3px 8px}
+.dm-conversation{display:flex;align-items:center;gap:9px;padding:10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.dm-conversation:hover,.dm-conversation.active{background:#e9f7ee;border-color:#cfe8d8}
+.dm-conversation .avatar{flex:none}.dm-conversation .dm-person{min-width:0}.dm-conversation b{font-size:12px;display:block}.dm-conversation small{font-size:10px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-thread{display:flex;flex-direction:column;min-height:510px}
+.dm-thread-header{padding:6px 5px 13px;border-bottom:1px solid var(--line)}.dm-thread-header strong{display:block;font:700 16px 'Space Grotesk'}.dm-thread-header span{font-size:11px;color:var(--muted)}
+.dm-messages{display:flex;flex:1;flex-direction:column;gap:9px;padding:14px 3px;overflow:auto;max-height:420px}
+.dm-bubble{max-width:82%;padding:10px 12px;border-radius:15px;background:#eef4ef;color:var(--ink);font-size:12px;line-height:1.55;overflow-wrap:anywhere;align-self:flex-start}
+.dm-bubble.mine{background:#0b9b68;color:#fff;align-self:flex-end}.dm-bubble time{display:block;font-size:9px;opacity:.7;margin-top:4px}
+.dm-send-form{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--line)}.dm-send-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--paper);color:var(--ink);outline-color:var(--green)}.dm-send-form button{border:0;border-radius:11px;padding:0 16px;background:var(--green);color:white;font-weight:800}.dm-send-form button:disabled,.dm-send-form input:disabled{opacity:.5}
+body.dark-mode{--ink:#e8f2eb;--muted:#9aafa3;--line:#263b30;--paper:#09150f;--white:#112219;--shadow:0 18px 55px #0005;background:#09150f;color:var(--ink);color-scheme:dark}
+body.dark-mode .ambient{background:radial-gradient(ellipse at 80% 10%,#123c2b 0,transparent 35%),radial-gradient(ellipse at 10% 75%,#182d1e 0,transparent 35%)}
+body.dark-mode .nav button{color:#9aafa3}body.dark-mode .nav button:hover,body.dark-mode .nav button.active{background:#183d2c;color:#a9f0c6}
+body.dark-mode .mini-profile,body.dark-mode .composer,body.dark-mode .post,body.dark-mode .widget,body.dark-mode .empty-state,body.dark-mode .creator-card,body.dark-mode .video-card,body.dark-mode .modal,body.dark-mode .dm-sidebar,body.dark-mode .dm-thread,body.dark-mode .person-result{background:#112219;border-color:#263b30;color:var(--ink)}
+body.dark-mode .post-text,body.dark-mode .video-caption,body.dark-mode .post-actions button,body.dark-mode .video-meta{color:#c1d1c7}
+body.dark-mode .search,body.dark-mode .icon-btn,body.dark-mode .auth-form input,body.dark-mode .comment-form input,body.dark-mode .modal textarea,body.dark-mode .dm-send-form input{background:#0b1b13;border-color:#2a4034;color:var(--ink)}
+body.dark-mode .search input,body.dark-mode .composer input,body.dark-mode .auth-form input,body.dark-mode .comment-form input,body.dark-mode .dm-send-form input{color:var(--ink)}
+body.dark-mode .trend{border-color:#263b30}body.dark-mode .trend b,body.dark-mode .people b,body.dark-mode .post-head b{color:#e8f2eb}
+body.dark-mode .mobile-nav{background:#0d1c14ed;border-color:#263b30}body.dark-mode .mobile-nav button{color:#9aafa3}
+body.dark-mode .comment-row,body.dark-mode .dm-bubble{background:#1a3024;color:#e8f2eb}body.dark-mode .dm-bubble.mine{background:#0b9b68;color:#fff}
+body.dark-mode .dm-conversation:hover,body.dark-mode .dm-conversation.active{background:#183d2c;border-color:#2e5b43}
+body.dark-mode .person-result button{background:#183d2c;color:#a9f0c6}
+body.dark-mode .auth-sub,body.dark-mode .auth-form label{color:#a9bcb0}
+body.dark-mode .cancel{background:#23382d;color:#d5e4da}
+@media(max-width:700px){.dm-layout{grid-template-columns:1fr;min-height:0}.dm-sidebar{max-height:310px;overflow:auto}.dm-thread{min-height:420px}.dm-messages{max-height:300px}.dm-secure-label{font-size:8px}.person-result{padding:9px}.person-result button{padding:8px}}
+
 .install-app{border:1px solid #cfe8d8;background:#fff;color:#087b52;padding:10px 13px;border-radius:12px;font-weight:800}
 .profile-cover{height:190px;border-radius:22px;background:linear-gradient(120deg,#073c2c,#0b9b68 55%,#b7e879);background-size:cover;background-position:center;position:relative;overflow:hidden;box-shadow:var(--shadow)}
 .cover-tools{position:absolute;right:14px;bottom:14px;z-index:1}.media-pick{display:inline-flex;padding:9px 12px;border-radius:11px;background:#ffffffed;color:#0b8057;font-size:11px;font-weight:800;cursor:pointer}
@@ -41,7 +77,7 @@
 <aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="./assets/nexora.svg" alt=""></div>NEXORA</div><nav class="nav" id="sideNav">
 <button class="active" data-page="home">⌂ <span>Home</span></button><button data-page="explore">⌕ <span>Explore</span></button><button data-page="videos">▶ <span>Videos</span></button><button data-page="communities">◈ <span>Communities</span></button><button data-page="messages">▤ <span>Messages</span></button><button data-page="notifications">♧ <span>Notifications</span></button><button data-page="profile">◉ <span>My profile</span></button>
 </nav><button class="create" id="createBtn">＋ &nbsp; Create a post</button><div class="side-bottom"><div class="mini-profile"><div class="avatar">Y</div><div><b>Your profile</b><small>Welcome to NEXORA</small></div><span style="margin-left:auto">•••</span></div></div></aside>
-<main><div class="topbar"><div class="greeting"><small>THURSDAY · YOUR SPACE TO CONNECT</small><h1 id="pageTitle">Good evening ✨</h1></div><div class="top-actions"><button class="icon-btn" aria-label="Search" id="searchJump">⌕</button><button class="icon-btn" aria-label="Notifications" data-go="notifications">♧</button><button class="install-app" id="installApp" type="button">↓ Install app</button><button class="auth-launch" id="authLaunch">Sign in</button></div></div>
+<main><div class="topbar"><div class="greeting"><small>THURSDAY · YOUR SPACE TO CONNECT</small><h1 id="pageTitle">Good evening ✨</h1></div><div class="top-actions"><button class="icon-btn" aria-label="Search" id="searchJump">⌕</button><button class="icon-btn" aria-label="Notifications" data-go="notifications">♧</button><button class="icon-btn theme-toggle" id="themeToggle" aria-label="Switch theme" title="Switch theme">◐</button><button class="install-app" id="installApp" type="button">↓ Install app</button><button class="auth-launch" id="authLaunch">Sign in</button></div></div>
 <section class="page active" id="page-home">
 <div class="hero"><div class="eyebrow">A new kind of social space</div><h2>Your world.<br>In motion.</h2><p>Meet people, share ideas and discover the things that move you.</p><button id="discoverBtn">Explore NEXORA ↗</button><div class="hero-orb"></div></div>
 <div class="section-head"><h3>People to discover</h3><button data-go="explore">See all ↗</button></div><div class="stories"><div class="story add" id="addStory"><div class="story-ring"><div class="story-inner">＋</div></div>Your story</div><div class="story"><div class="story-ring"><div class="story-inner">A</div></div>Amira</div><div class="story"><div class="story-ring"><div class="story-inner">M</div></div>Mohamed</div><div class="story"><div class="story-ring"><div class="story-inner">S</div></div>Sofia</div><div class="story"><div class="story-ring"><div class="story-inner">K</div></div>Karim</div><div class="story"><div class="story-ring"><div class="story-inner">L</div></div>Layla</div></div>
@@ -51,9 +87,9 @@
 <article class="post"><div class="post-head"><div class="avatar">A</div><div class="meta"><b>Amira Hassan</b><small>@amira · 12 min ago</small></div><button class="icon-btn">•••</button></div><p class="post-text">A little reminder: the best things often happen when you stay curious and keep showing up. 🌱</p><div class="post-art"><span>GROW<br>THROUGH IT.</span></div><div class="post-actions"><button class="like">♡ <span>128</span></button><button class="comment">◯ 24</button><button class="share">↗ Share</button></div></article>
 <article class="post"><div class="post-head"><div class="avatar" style="background:linear-gradient(135deg,#d7e7fb,#91b6df)">M</div><div class="meta"><b>Mohamed Ali</b><small>@mohamed · 38 min ago</small></div><button class="icon-btn">•••</button></div><p class="post-text">Building something new, learning every day. What are you working on this week?</p><div class="post-art art2"><span>MAKE<br>IT MATTER.</span></div><div class="post-actions"><button class="like">♡ <span>86</span></button><button class="comment">◯ 13</button><button class="share">↗ Share</button></div></article>
 <article class="post"><div class="post-head"><div class="avatar" style="background:linear-gradient(135deg,#f4d9b4,#dcae8c)">S</div><div class="meta"><b>Sofia Noor</b><small>@sofiano · 1 hr ago</small></div><button class="icon-btn">•••</button></div><p class="post-text">Collect moments, not just things. Sending good energy to everyone today ✨</p><div class="post-art art3"><span>STAY<br>CURIOUS.</span></div><div class="post-actions"><button class="like">♡ <span>204</span></button><button class="comment">◯ 31</button><button class="share">↗ Share</button></div></article></div></section>
-<section class="page" id="page-explore"><div class="search" style="margin-bottom:18px">⌕ <input placeholder="Search people, topics and communities" id="exploreSearch"></div><div class="hero"><div class="eyebrow">Discover something new</div><h2>Find your next<br>inspiration.</h2><p>Explore conversations, creators and communities from around the world.</p></div><div class="section-head"><h3>Trending topics</h3></div><div class="widget"><div class="trend"><div><small>DESIGN · TRENDING</small><b>#CreativeWorld</b></div><span>＋ Follow</span></div><div class="trend"><div><small>TECHNOLOGY · POPULAR</small><b>#FutureMakers</b></div><span>＋ Follow</span></div><div class="trend"><div><small>COMMUNITY · NEW</small><b>#DailyInspiration</b></div><span>＋ Follow</span></div></div><div class="section-head"><h3>People you may know</h3></div><div class="widget" id="explorePeople"></div></section>
+<section class="page" id="page-explore"><div class="search" style="margin-bottom:8px">⌕ <input placeholder="Search people by username or name…" id="exploreSearch" autocomplete="off"></div><div id="peopleSearchResults" class="people-search-results"></div><div class="hero"><div class="eyebrow">Discover something new</div><h2>Find your next<br>inspiration.</h2><p>Explore conversations, creators and communities from around the world.</p></div><div class="section-head"><h3>Trending topics</h3></div><div class="widget"><div class="trend"><div><small>DESIGN · TRENDING</small><b>#CreativeWorld</b></div><span>＋ Follow</span></div><div class="trend"><div><small>TECHNOLOGY · POPULAR</small><b>#FutureMakers</b></div><span>＋ Follow</span></div><div class="trend"><div><small>COMMUNITY · NEW</small><b>#DailyInspiration</b></div><span>＋ Follow</span></div></div><div class="section-head"><h3>People you may know</h3></div><div class="widget" id="explorePeople"></div></section>
 <section class="page" id="page-videos"><div class="hero"><div class="eyebrow">NEXORA VIDEO · WORLDWIDE</div><h2>Watch what<br>moves you.</h2><p>Discover community videos and meet clearly labelled fictional AI creators.</p><button id="videoUploadOpen">＋ Upload a video</button></div><div class="section-head"><h3>AI creator channels</h3><span style="font-size:11px;color:#718078">Fictional · AI-labelled</span></div><div class="creator-grid" id="aiCreators"><div class="empty-state">Loading AI creator channels…</div></div><div class="section-head"><h3>Global video feed</h3><button id="refreshVideos">Refresh ↻</button></div><div class="video-feed" id="videoFeed"><div class="empty-state"><strong>No videos yet</strong>Be the first to upload a video to NEXORA.</div></div></section><section class="page" id="page-communities"><div class="hero"><div class="eyebrow">Find your people</div><h2>Belong to<br>something bigger.</h2><p>Communities for ideas, creativity, learning and shared interests.</p><button id="communityCreate">＋ Create community</button></div><div class="section-head"><h3>Featured communities</h3></div><div class="widget"><div class="trend"><div><small>CREATIVITY · 2.4K MEMBERS</small><b>Creative Minds</b></div><button class="follow">Join</button></div><div class="trend"><div><small>TECH · 1.8K MEMBERS</small><b>Future Builders</b></div><button class="follow">Join</button></div><div class="trend"><div><small>LEARNING · 980 MEMBERS</small><b>Learn Together</b></div><button class="follow">Join</button></div></div></section>
-<section class="page" id="page-messages"><div class="section-head"><h3>Messages</h3></div><div class="empty-state"><strong>Your conversations start here.</strong>Private messaging will be enabled after secure account and realtime services are connected.</div></section>
+<section class="page" id="page-messages"><div class="section-head"><h3>Private messages</h3><span class="dm-secure-label">PRIVATE · ACCOUNT-TO-ACCOUNT</span></div><div class="dm-layout"><aside class="dm-sidebar"><div class="search">⌕ <input id="dmPeopleSearch" placeholder="Find a member…" autocomplete="off"></div><div id="dmPeopleResults" class="people-search-results"><div class="dm-hint">Search by username to find someone and start a conversation.</div></div><div class="dm-list-heading">Recent conversations</div><div id="dmConversationList"><div class="dm-hint">Your conversations will appear here.</div></div></aside><section class="dm-thread"><div id="dmThreadHeader" class="dm-thread-header"><strong>Select a conversation</strong><span>Choose someone from search or your recent messages.</span></div><div id="dmMessages" class="dm-messages"><div class="dm-hint">Your private messages appear here.</div></div><form id="dmSendForm" class="dm-send-form"><input id="dmMessageInput" maxlength="4000" placeholder="Write a private message…" autocomplete="off" disabled><button id="dmSendButton" type="submit" disabled>Send</button></form></section></div></section>
 <section class="page" id="page-notifications"><div class="section-head"><h3>Notifications</h3></div><div class="empty-state"><strong>You're all caught up.</strong>Real notifications will appear here when the backend is connected.</div></section>
 <section class="page" id="page-profile"><div class="profile-cover" id="profileCover"><div class="cover-tools"><label class="media-pick" for="bannerPicker">＋ Change cover</label><input id="bannerPicker" type="file" accept="image/jpeg,image/png,image/webp" hidden></div></div><div class="profile-head"><div class="profile-avatar-wrap"><div class="avatar profile-avatar" id="profileAvatar">N</div><label class="avatar-edit" for="avatarPicker">＋</label><input id="avatarPicker" type="file" accept="image/jpeg,image/png,image/webp" hidden></div><div class="profile-copy"><h2 id="profileDisplayName">Your NEXORA profile</h2><p id="profileHandle">Your profile will become public when you create an account.</p></div></div><p class="profile-help">Choose a profile picture and a wide cover image. JPG, PNG or WebP · up to 8 MB.</p><div class="section-head"><h3>Your activity</h3></div><div class="empty-state"><strong>Your story is just beginning.</strong>Create your first post to start building your profile.</div></section>
 </main>
@@ -163,7 +199,7 @@ authForm.addEventListener('submit',async e=>{
 supabaseClient.auth.onAuthStateChange((event,session)=>{
   currentUser=session?.user||null;
   $('#authLaunch').textContent=currentUser?'Sign out':'Sign in';
-  if(currentUser&&event==='SIGNED_IN')setTimeout(()=>syncProfile(currentUser).catch(e=>toast('Profile setup: '+e.message)),0);
+  if(currentUser&&event==='SIGNED_IN')setTimeout(()=>syncProfile(currentUser).then(loadConversations).catch(e=>toast('Profile setup: '+e.message)),0);
   if(!currentUser){all('.mini-profile b').forEach(x=>x.textContent='Your profile');all('.mini-profile small').forEach(x=>x.textContent='Welcome to NEXORA')}
 });
 (async()=>{const {data:{session}}=await supabaseClient.auth.getSession();currentUser=session?.user||null;if(currentUser){try{await syncProfile(currentUser)}catch(e){toast('Profile could not load: '+e.message)}}})();
@@ -285,16 +321,26 @@ $('#aiVideoForm').addEventListener('submit',async e=>{
 async function loadVideos(){
  const el=$('#videoFeed');if(!el)return;
  el.innerHTML='<div class="empty-state">Loading worldwide videos…</div>';
- const {data,error}=await supabaseClient.from('videos').select('id,caption,storage_path,video_url,created_at,profiles(username,display_name),ai_creators(handle,display_name),video_likes(user_id),video_comments(id),video_shares(user_id)').order('created_at',{ascending:false}).limit(40);
+ const {data:videos,error}=await supabaseClient.from('videos').select('id,owner_id,ai_creator_id,caption,storage_path,video_url,visibility,created_at').eq('visibility','public').order('created_at',{ascending:false}).limit(40);
  if(error){el.innerHTML='<div class="empty-state"><strong>Videos could not load</strong>'+escapeHTML(error.message)+'</div>';return}
- if(!data.length){el.innerHTML='<div class="empty-state"><strong>The video feed is ready</strong>No public videos have been uploaded yet. Upload the first one.</div>';return}
- el.innerHTML=data.map(v=>{
-  let url=v.video_url;
-  if(v.storage_path){url=supabaseClient.storage.from('nexora-videos').getPublicUrl(v.storage_path).data.publicUrl}
-  const creator=v.ai_creators?.display_name||v.profiles?.display_name||v.profiles?.username||'NEXORA creator';
-  const label=v.ai_creators?'AI CREATOR':'COMMUNITY CREATOR';
-  const likes=v.video_likes||[],liked=!!currentUser&&likes.some(x=>x.user_id===currentUser.id),comments=v.video_comments||[],shares=v.video_shares||[];
-  return '<article class="video-card" data-video-id="'+v.id+'"><div class="video-meta"><b>'+escapeHTML(creator)+'</b> · '+label+' · '+niceTime(v.created_at)+'</div><video controls playsinline preload="metadata" src="'+escapeHTML(url||'')+'"></video><div class="video-caption">'+escapeHTML(v.caption||'')+'</div><div class="video-actions"><button type="button" data-video-like class="'+(liked?'liked':'')+'">♥ <span>'+likes.length+'</span> Likes</button><button type="button" data-video-comments>◯ <span>'+comments.length+'</span> Comments</button><button type="button" data-video-share>↗ <span>'+shares.length+'</span> Shares</button></div></article>'
+ if(!videos?.length){el.innerHTML='<div class="empty-state"><strong>The video feed is ready</strong>No public videos have been uploaded yet. Upload the first one.</div>';return}
+ const ownerIds=[...new Set(videos.map(v=>v.owner_id).filter(Boolean))],creatorIds=[...new Set(videos.map(v=>v.ai_creator_id).filter(Boolean))],videoIds=videos.map(v=>v.id);
+ const [profileRes,creatorRes,likesRes,commentsRes,sharesRes]=await Promise.all([
+  ownerIds.length?supabaseClient.from('profiles').select('id,username,display_name,avatar_url').in('id',ownerIds):Promise.resolve({data:[],error:null}),
+  creatorIds.length?supabaseClient.from('ai_creators').select('id,handle,display_name').in('id',creatorIds):Promise.resolve({data:[],error:null}),
+  supabaseClient.from('video_likes').select('video_id,user_id').in('video_id',videoIds),
+  supabaseClient.from('video_comments').select('id,video_id').in('video_id',videoIds),
+  supabaseClient.from('video_shares').select('video_id,user_id').in('video_id',videoIds)
+ ]);
+ const profiles=new Map((profileRes.data||[]).map(p=>[p.id,p])),creators=new Map((creatorRes.data||[]).map(p=>[p.id,p]));
+ const likes=likesRes.data||[],comments=commentsRes.data||[],shares=sharesRes.data||[];
+ el.innerHTML=videos.map(v=>{
+  const profile=profiles.get(v.owner_id)||{},ai=creators.get(v.ai_creator_id)||null;
+  let url=v.video_url;if(v.storage_path)url=supabaseClient.storage.from('nexora-videos').getPublicUrl(v.storage_path).data.publicUrl;
+  const creator=ai?.display_name||profile.display_name||profile.username||'NEXORA creator';
+  const videoLikes=likes.filter(x=>x.video_id===v.id),videoComments=comments.filter(x=>x.video_id===v.id),videoShares=shares.filter(x=>x.video_id===v.id);
+  const liked=!!currentUser&&videoLikes.some(x=>x.user_id===currentUser.id);
+  return '<article class="video-card" data-video-id="'+v.id+'"><div class="video-meta"><b>'+escapeHTML(creator)+'</b> · '+(ai?'AI CREATOR':'COMMUNITY CREATOR')+' · '+niceTime(v.created_at)+'</div><video controls playsinline preload="metadata" src="'+escapeHTML(url||'')+'"></video><div class="video-caption">'+escapeHTML(v.caption||'')+'</div><div class="video-actions"><button type="button" data-video-like class="'+(liked?'liked':'')+'">♥ <span>'+videoLikes.length+'</span> Likes</button><button type="button" data-video-comments>◯ <span>'+videoComments.length+'</span> Comments</button><button type="button" data-video-share>↗ <span>'+videoShares.length+'</span> Shares</button></div></article>';
  }).join('');
  el.querySelectorAll('[data-video-like]').forEach(b=>b.addEventListener('click',toggleVideoLike));
  el.querySelectorAll('[data-video-comments]').forEach(b=>b.addEventListener('click',()=>openVideoComments(b.closest('[data-video-id]').dataset.videoId)));
@@ -352,6 +398,63 @@ $('#videoForm').addEventListener('submit',async e=>{
  finally{btn.disabled=false;btn.textContent='Upload video'}
 });
 async function loadCommunityPosts(){await loadGlobalFeed()}
+
+/* Global member search and private messaging */
+window.nexoraPeople=new Map();
+async function searchNexoraPeople(term,target){
+ const box=$(target);if(!box)return;const q=(term||'').trim();
+ if(q.length<2){box.innerHTML='<div class="search-hint">Type at least 2 characters to find members by username or name.</div>';return}
+ box.innerHTML='<div class="search-hint">Searching NEXORA members…</div>';
+ const safe=q.replace(/[%,()]/g,' ').trim();if(!safe){box.innerHTML='<div class="search-hint">Enter a username or display name.</div>';return}
+ const [byUser,byName]=await Promise.all([
+  supabaseClient.from('profiles').select('id,username,display_name,bio,avatar_url').ilike('username','%'+safe+'%').limit(20),
+  supabaseClient.from('profiles').select('id,username,display_name,bio,avatar_url').ilike('display_name','%'+safe+'%').limit(20)
+ ]);
+ if(byUser.error||byName.error){box.innerHTML='<div class="search-hint">Member search failed: '+escapeHTML((byUser.error||byName.error).message)+'</div>';return}
+ const people=[...(byUser.data||[]),...(byName.data||[])].filter((p,i,a)=>p.id!==currentUser?.id&&a.findIndex(x=>x.id===p.id)===i).slice(0,20);
+ if(!people.length){box.innerHTML='<div class="search-hint">No members found. Check the spelling or try their username.</div>';return}
+ people.forEach(p=>window.nexoraPeople.set(p.id,p));
+ box.innerHTML=people.map(p=>'<div class="person-result"><div class="avatar">'+(p.avatar_url?'<img src="'+escapeHTML(p.avatar_url)+'" alt="">':avatarLetter(p.display_name||p.username))+'</div><div class="person-info"><b>'+escapeHTML(p.display_name||p.username||'NEXORA member')+'</b><small>@'+escapeHTML(p.username||'member')+'</small></div><button type="button" data-message-user="'+p.id+'">Message</button></div>').join('');
+}
+let exploreSearchTimer=null,dmSearchTimer=null;
+$('#exploreSearch').addEventListener('input',e=>{clearTimeout(exploreSearchTimer);exploreSearchTimer=setTimeout(()=>searchNexoraPeople(e.target.value,'#peopleSearchResults'),280)});
+$('#dmPeopleSearch').addEventListener('input',e=>{clearTimeout(dmSearchTimer);dmSearchTimer=setTimeout(()=>searchNexoraPeople(e.target.value,'#dmPeopleResults'),280)});
+$('#peopleSearchResults').addEventListener('click',e=>{const b=e.target.closest('[data-message-user]');if(b)openDirectMessage(window.nexoraPeople.get(b.dataset.messageUser))});
+$('#dmPeopleResults').addEventListener('click',e=>{const b=e.target.closest('[data-message-user]');if(b)openDirectMessage(window.nexoraPeople.get(b.dataset.messageUser))});
+let selectedDmPeer=null;
+async function loadConversations(){
+ const box=$('#dmConversationList');if(!box||!currentUser)return;
+ const {data,error}=await supabaseClient.from('direct_messages').select('id,sender_id,recipient_id,body,created_at').or('sender_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id).order('created_at',{ascending:false}).limit(100);
+ if(error){box.innerHTML='<div class="dm-hint">'+escapeHTML(error.message)+'</div>';return}
+ const latest=new Map();(data||[]).forEach(m=>{const peer=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;if(!latest.has(peer))latest.set(peer,m)});
+ const ids=[...latest.keys()];if(!ids.length){box.innerHTML='<div class="dm-hint">No conversations yet. Search for a member above.</div>';return}
+ const {data:people,error:profileError}=await supabaseClient.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
+ if(profileError){box.innerHTML='<div class="dm-hint">'+escapeHTML(profileError.message)+'</div>';return}
+ const map=new Map((people||[]).map(p=>[p.id,p]));people?.forEach(p=>window.nexoraPeople.set(p.id,p));
+ box.innerHTML=ids.map(id=>{const p=map.get(id)||{id,username:'member'},m=latest.get(id);return '<div class="dm-conversation '+(selectedDmPeer?.id===id?'active':'')+'" data-open-dm="'+id+'"><div class="avatar">'+(p.avatar_url?'<img src="'+escapeHTML(p.avatar_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':avatarLetter(p.display_name||p.username))+'</div><div class="dm-person"><b>'+escapeHTML(p.display_name||p.username)+'</b><small>'+escapeHTML(m.body)+'</small></div></div>'}).join('');
+}
+$('#dmConversationList').addEventListener('click',e=>{const row=e.target.closest('[data-open-dm]');if(row)openDirectMessage(window.nexoraPeople.get(row.dataset.openDm))});
+async function openDirectMessage(peer){
+ if(!peer)return;if(!currentUser){openAuth('signin');toast('Sign in to send private messages');return}
+ selectedDmPeer=peer;go('messages');$('#dmThreadHeader').innerHTML='<strong>'+escapeHTML(peer.display_name||peer.username||'NEXORA member')+'</strong><span>@'+escapeHTML(peer.username||'member')+' · Private conversation</span>';
+ $('#dmMessageInput').disabled=false;$('#dmSendButton').disabled=false;await Promise.all([loadDirectMessages(),loadConversations()]);
+}
+async function loadDirectMessages(showLoading=true){
+ if(!selectedDmPeer||!currentUser)return;const box=$('#dmMessages');if(showLoading)box.innerHTML='<div class="dm-hint">Loading private messages…</div>';
+ const a=currentUser.id,b=selectedDmPeer.id;
+ const {data,error}=await supabaseClient.from('direct_messages').select('id,sender_id,recipient_id,body,created_at').or('and(sender_id.eq.'+a+',recipient_id.eq.'+b+'),and(sender_id.eq.'+b+',recipient_id.eq.'+a+')').order('created_at',{ascending:true}).limit(200);
+ if(error){box.innerHTML='<div class="dm-hint">'+escapeHTML(error.message)+'</div>';return}
+ if(!data?.length){box.innerHTML='<div class="dm-hint">No messages yet. Say hello!</div>';return}
+ box.innerHTML=data.map(m=>'<div class="dm-bubble '+(m.sender_id===currentUser.id?'mine':'')+'">'+escapeHTML(m.body)+'<time>'+niceTime(m.created_at)+'</time></div>').join('');box.scrollTop=box.scrollHeight;
+}
+$('#dmSendForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!currentUser||!selectedDmPeer)return;const input=$('#dmMessageInput'),body=input.value.trim();if(!body)return;
+ const send=$('#dmSendButton');send.disabled=true;const {error}=await supabaseClient.from('direct_messages').insert({sender_id:currentUser.id,recipient_id:selectedDmPeer.id,body});
+ if(error){toast('Message not sent: '+error.message);send.disabled=false;return}
+ input.value='';await Promise.all([loadDirectMessages(false),loadConversations()]);send.disabled=false;input.focus();
+});
+setInterval(()=>{if(currentUser&&$('#page-messages')?.classList.contains('active')){loadConversations();if(selectedDmPeer)loadDirectMessages(false)}},6500);
+
 supabaseClient.auth.onAuthStateChange((event,session)=>{
  currentUser=session?.user||null;
  if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){loadGlobalFeed();loadVideos();loadAiCreators()}
@@ -359,6 +462,19 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
 if(location.hash.startsWith('#video-'))go('videos');
 loadGlobalFeed();loadVideos();loadAiCreators();
 
+
+
+/* Persistent light/dark appearance */
+const themeButton=$('#themeToggle');
+function setNexoraTheme(mode){
+ const dark=mode==='dark';document.body.classList.toggle('dark-mode',dark);
+ themeButton.textContent=dark?'☀':'◐';themeButton.title=dark?'Switch to light mode':'Switch to dark mode';themeButton.setAttribute('aria-label',themeButton.title);
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?'#09150f':'#f6faf7';
+ try{localStorage.setItem('nexora-theme',dark?'dark':'light')}catch{}
+}
+let initialTheme='light';try{initialTheme=localStorage.getItem('nexora-theme')||'light'}catch{}
+setNexoraTheme(initialTheme);
+themeButton.addEventListener('click',()=>setNexoraTheme(document.body.classList.contains('dark-mode')?'light':'dark'));
 
 // Installable PWA experience
 let deferredInstallPrompt=null;const installButton=$('#installApp');
