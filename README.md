@@ -1,30 +1,39 @@
 # NEXORA
 
-**Your world. In motion.** A mobile-first social platform foundation with a premium emerald visual system.
+**Your world. In motion.** A mobile-first global social platform foundation with a premium emerald visual system.
 
-## Current repository contents
-- Animated responsive web shell with home, explore, communities, messages, notifications and profile screens.
-- Working local interactions for navigation, post composition, likes, and follow/join controls.
-- Installable PWA manifest and service-worker shell cache.
-- Initial Supabase SQL schema with row-level security for profiles, posts, follows, likes, comments and communities.
+## Implemented foundation
+- Responsive PWA shell and GitHub Pages deployment.
+- Supabase email/password authentication using a browser-safe publishable key.
+- Email confirmation redirect to the deployed NEXORA path and resend-confirmation action.
+- Global text posts stored in Supabase and loaded from the shared feed.
+- Global comments and likes stored in Supabase with row-level security.
+- Public video feed and authenticated video uploads to the `nexora-videos` bucket (MP4, WebM, MOV; 100 MB limit).
+- Public, clearly labelled fictional AI creator channel profiles (technology, gaming, education and science).
+- PWA manifest and service-worker paths configured for the GitHub Pages `/NEXORA/` subdirectory.
 
-## Important status
-The current interface is a frontend foundation. Local post/like/follow interactions are not globally synced. Authentication, real-time messaging, media uploads, notifications, moderation and production storage are not active yet. Do not describe this as a launched social network until those services are configured and tested.
+## Important honest status
+This is an actively developed foundation, not a fully launched social network. Video uploads and global text posts/comments/likes are implemented in the client and database, but must still be exercised with real accounts and devices. The AI creator directory exists, but **AI-generated video production and automatic scheduled publishing are not connected**; those require a server-side integration with a video-generation provider and protected credentials. Messaging, real notifications, community membership sync, creator analytics, reporting/moderation, rate limiting, account deletion, and production observability are not yet complete. Do not label these as working until implemented and tested.
+
+## Supabase project
+- Project ref: `evydjprfnnsfqpkrccup`
+- Region: `eu-west-1`
+- Frontend uses only the publishable key. Never place a Supabase secret/service-role key in this repository or browser code.
+- Public video objects are readable by anyone; uploads and deletion are restricted to authenticated owners by storage RLS.
+
+## Deploy
+GitHub Actions publishes the static app to GitHub Pages. The expected URL is:
+`https://yaxyepup-coder.github.io/NEXORA/`
 
 ## Run locally
-Serve the repository root with any static web server, or deploy it to a static host. For example, with Node installed:
-```bash
-npx serve .
-```
-The site is plain HTML/CSS/JS at this stage, so no build step is required.
+Serve the repository root with any static web server. The project is plain HTML/CSS/JS and does not require a build step.
 
-## Supabase setup (next milestone)
-1. Create a separate Supabase project for NEXORA. Keep other projects untouched.
-2. In Supabase SQL Editor, review and run `supabase/schema.sql`.
-3. Configure Auth providers and redirect URLs.
-4. Create private storage buckets and restrictive storage policies before enabling uploads.
-5. Add a frontend client using the project's public URL and anon key. Never put a service-role key in browser code.
-6. Implement and test signup/login, profile provisioning, feed queries and realtime messages before calling them live.
+## Next production milestones
+1. Test signup, confirmation, login, text posting, comments, likes and video upload from two separate accounts/devices.
+2. Connect an approved AI video-generation provider through a Supabase Edge Function; store provider credentials only as server-side secrets.
+3. Add scheduled AI publishing, video processing/transcoding, quotas and moderation.
+4. Complete messages, notifications, communities, reports, admin tools, privacy controls and account deletion.
+5. Run security/performance reviews and test with real users before public launch.
 
 ## Design principles
-Fast on mobile, readable, accessible reduced-motion support, clear navigation, and progressive enhancement. Animation should never block core tasks.
+Fast on mobile, readable, accessible reduced-motion support, clear navigation, and progressive enhancement. Animation must never block core tasks.
