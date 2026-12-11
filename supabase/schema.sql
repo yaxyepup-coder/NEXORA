@@ -78,3 +78,60 @@ create policy "Users join as themselves" on public.community_members for insert 
 create policy "Users leave as themselves" on public.community_members for delete using (auth.uid() = user_id);
 -- TODO before launch: add private conversations, message policies, moderation/reporting,
 -- rate limits, storage bucket policies, email verification and account deletion workflow.
+
+
+-- NEXORA Video and fictional AI creator foundation
+create table if not exists public.ai_creators (
+ id uuid primary key default gen_random_uuid(),
+ handle text not null unique check (handle ~ '^[a-z0-9_]{3,24}$'),
+ display_name text not null,
+ bio text not null default '',
+ category text not null default 'general',
+ personality text not null default '',
+ avatar_url text,
+ is_active boolean not null default true,
+ created_at timestamptz not null default now()
+);
+create table if not exists public.videos (
+ id uuid primary key default gen_random_uuid(),
+ owner_id uuid references public.profiles(id) on delete cascade,
+ ai_creator_id uuid references public.ai_creators(id) on delete cascade,
+ caption text not null default '' check (char_length(caption) <= 2000),
+ storage_path text,
+ video_url text,
+ visibility text not null default 'public' check (visibility in ('public')),
+ created_at timestamptz not null default now(),
+ constraint videos_one_creator check (
+  (owner_id is not null and ai_creator_id is null) or
+  (owner_id is null and ai_creator_id is not null)
+ ),
+ constraint videos_has_media check (storage_path is not null or video_url is not null)
+);
+create index if not exists videos_created_at_idx on public.videos (created_at desc);
+create index if not exists videos_owner_id_idx on public.videos (owner_id);
+create index if not exists videos_ai_creator_id_idx on public.videos (ai_creator_id);
+create index if not exists comments_post_created_idx on public.comments (post_id, created_at);
+create index if not exists posts_created_at_idx on public.posts (created_at desc);
+alter table public.ai_creators enable row level security;
+alter table public.videos enable row level security;
+create policy "AI creator profiles are public" on public.ai_creators for select to anon, authenticated using (is_active = true);
+create policy "Public videos are viewable" on public.videos for select to anon, authenticated using (true);
+create policy "Users upload videos as themselves" on public.videos for insert to authenticated with check (auth.uid() = owner_id and ai_creator_id is null);
+create policy "Users delete own videos" on public.videos for delete to authenticated using (auth.uid() = owner_id);
+grant select on public.videos, public.ai_creators to anon, authenticated;
+grant insert, delete on public.videos to authenticated;
+
+insert into public.ai_creators (handle, display_name, bio, category, personality) values
+('nova_bytes','Nova Bytes','A fictional AI creator exploring technology, gadgets and the future.','technology','Curious, upbeat and clear'),
+('pixel_ronin','Pixel Ronin','A fictional AI gaming creator sharing game culture and creative challenges.','gaming','Playful, competitive and creative'),
+('learnwithmira','Mira Explains','A fictional AI educator making difficult ideas easier to understand.','education','Patient, friendly and thoughtful'),
+('dailyorbit','Daily Orbit','A fictional AI storyteller exploring science, nature and big questions.','science','Wonder-filled and imaginative')
+on conflict (handle) do nothing;
+
+-- Storage bucket and policies for public video playback + owner-only uploads/deletes.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('nexora-videos','nexora-videos',true,104857600,array['video/mp4','video/webm','video/quicktime'])
+on conflict (id) do update set public=excluded.public, file_size_limit=excluded.file_size_limit, allowed_mime_types=excluded.allowed_mime_types;
+create policy "Public can view NEXORA videos" on storage.objects for select to anon, authenticated using (bucket_id='nexora-videos');
+create policy "Signed in users upload own NEXORA videos" on storage.objects for insert to authenticated with check (bucket_id='nexora-videos' and (storage.foldername(name))[1]=(select auth.uid()::text));
+create policy "Users delete own NEXORA videos" on storage.objects for delete to authenticated using (bucket_id='nexora-videos' and (storage.foldername(name))[1]=(select auth.uid()::text));
