@@ -241,7 +241,11 @@ $('#aiVideoForm').addEventListener('submit',async e=>{
  $('#aiVideoStatus').textContent='Connecting securely to the AI video service…';
  try{
   const {data,error}=await supabaseClient.functions.invoke('nexora-ai-video',{body:{action:'generate',creatorId:activeAiCreatorId,prompt}});
-  if(error)throw error;
+  if(error){
+   let message=error.message||'AI video service request failed.';
+   try{const detail=await error.context.json();message=detail.error||message}catch{}
+   throw new Error(message);
+  }
   if(data?.error)throw new Error(data.error);
   $('#aiVideoStatus').textContent=data.message||'Generation started…';
   btn.textContent='Generating…';
