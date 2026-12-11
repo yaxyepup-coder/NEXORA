@@ -13,6 +13,14 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 .auth-launch{border:0;background:#0b9b68;color:#fff;padding:11px 15px;border-radius:12px;font-weight:800;box-shadow:0 8px 20px #0b9b6825}
+.install-app{border:1px solid #cfe8d8;background:#fff;color:#087b52;padding:10px 13px;border-radius:12px;font-weight:800}
+.profile-cover{height:190px;border-radius:22px;background:linear-gradient(120deg,#073c2c,#0b9b68 55%,#b7e879);background-size:cover;background-position:center;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.cover-tools{position:absolute;right:14px;bottom:14px;z-index:1}.media-pick{display:inline-flex;padding:9px 12px;border-radius:11px;background:#ffffffed;color:#0b8057;font-size:11px;font-weight:800;cursor:pointer}
+.profile-head{display:flex;align-items:end;gap:16px;padding:0 18px;margin-top:-40px;position:relative;z-index:2}.profile-avatar-wrap{position:relative;flex:none}.profile-avatar{width:92px;height:92px;border:5px solid var(--paper);font-size:31px;box-shadow:0 8px 25px #0b3a251c}.profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar-edit{position:absolute;right:0;bottom:0;background:#0b9b68;color:white;border:3px solid var(--paper);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:900;cursor:pointer}
+.profile-copy{padding:0 0 9px;min-width:0}.profile-copy h2{font:700 23px 'Space Grotesk';margin:0 0 5px}.profile-copy p{font-size:12px;color:var(--muted);margin:0;overflow-wrap:anywhere}.profile-help{font-size:11px;color:var(--muted);margin:13px 18px}
+.video-actions{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}.video-actions button{border:0;background:#f4f8f5;color:#516259;padding:9px 12px;border-radius:11px;font-size:12px;font-weight:800}.video-actions button.liked{background:#e6f8ee;color:#078451}
+@media(max-width:700px){.install-app{padding:9px 10px;font-size:11px}.profile-cover{height:145px}.profile-head{padding:0 8px;gap:11px}.profile-avatar{width:78px;height:78px}.profile-copy h2{font-size:19px}.profile-help{margin-left:8px;margin-right:8px}}
 .auth-launch:hover{transform:translateY(-2px)}
 .auth-modal{width:min(440px,100%)}
 .auth-brand{font:700 25px 'Space Grotesk';letter-spacing:-1px;margin-bottom:6px}
@@ -33,7 +41,7 @@
 <aside class="sidebar"><div class="brand"><div class="brand-icon">✳</div>NEXORA</div><nav class="nav" id="sideNav">
 <button class="active" data-page="home">⌂ <span>Home</span></button><button data-page="explore">⌕ <span>Explore</span></button><button data-page="videos">▶ <span>Videos</span></button><button data-page="communities">◈ <span>Communities</span></button><button data-page="messages">▤ <span>Messages</span></button><button data-page="notifications">♧ <span>Notifications</span></button><button data-page="profile">◉ <span>My profile</span></button>
 </nav><button class="create" id="createBtn">＋ &nbsp; Create a post</button><div class="side-bottom"><div class="mini-profile"><div class="avatar">Y</div><div><b>Your profile</b><small>Welcome to NEXORA</small></div><span style="margin-left:auto">•••</span></div></div></aside>
-<main><div class="topbar"><div class="greeting"><small>THURSDAY · YOUR SPACE TO CONNECT</small><h1 id="pageTitle">Good evening ✨</h1></div><div class="top-actions"><button class="icon-btn" aria-label="Search" id="searchJump">⌕</button><button class="icon-btn" aria-label="Notifications" data-go="notifications">♧</button><button class="auth-launch" id="authLaunch">Sign in</button></div></div>
+<main><div class="topbar"><div class="greeting"><small>THURSDAY · YOUR SPACE TO CONNECT</small><h1 id="pageTitle">Good evening ✨</h1></div><div class="top-actions"><button class="icon-btn" aria-label="Search" id="searchJump">⌕</button><button class="icon-btn" aria-label="Notifications" data-go="notifications">♧</button><button class="install-app" id="installApp" type="button">↓ Install app</button><button class="auth-launch" id="authLaunch">Sign in</button></div></div>
 <section class="page active" id="page-home">
 <div class="hero"><div class="eyebrow">A new kind of social space</div><h2>Your world.<br>In motion.</h2><p>Meet people, share ideas and discover the things that move you.</p><button id="discoverBtn">Explore NEXORA ↗</button><div class="hero-orb"></div></div>
 <div class="section-head"><h3>People to discover</h3><button data-go="explore">See all ↗</button></div><div class="stories"><div class="story add" id="addStory"><div class="story-ring"><div class="story-inner">＋</div></div>Your story</div><div class="story"><div class="story-ring"><div class="story-inner">A</div></div>Amira</div><div class="story"><div class="story-ring"><div class="story-inner">M</div></div>Mohamed</div><div class="story"><div class="story-ring"><div class="story-inner">S</div></div>Sofia</div><div class="story"><div class="story-ring"><div class="story-inner">K</div></div>Karim</div><div class="story"><div class="story-ring"><div class="story-inner">L</div></div>Layla</div></div>
@@ -47,13 +55,13 @@
 <section class="page" id="page-videos"><div class="hero"><div class="eyebrow">NEXORA VIDEO · WORLDWIDE</div><h2>Watch what<br>moves you.</h2><p>Discover community videos and meet clearly labelled fictional AI creators.</p><button id="videoUploadOpen">＋ Upload a video</button></div><div class="section-head"><h3>AI creator channels</h3><span style="font-size:11px;color:#718078">Fictional · AI-labelled</span></div><div class="creator-grid" id="aiCreators"><div class="empty-state">Loading AI creator channels…</div></div><div class="section-head"><h3>Global video feed</h3><button id="refreshVideos">Refresh ↻</button></div><div class="video-feed" id="videoFeed"><div class="empty-state"><strong>No videos yet</strong>Be the first to upload a video to NEXORA.</div></div></section><section class="page" id="page-communities"><div class="hero"><div class="eyebrow">Find your people</div><h2>Belong to<br>something bigger.</h2><p>Communities for ideas, creativity, learning and shared interests.</p><button id="communityCreate">＋ Create community</button></div><div class="section-head"><h3>Featured communities</h3></div><div class="widget"><div class="trend"><div><small>CREATIVITY · 2.4K MEMBERS</small><b>Creative Minds</b></div><button class="follow">Join</button></div><div class="trend"><div><small>TECH · 1.8K MEMBERS</small><b>Future Builders</b></div><button class="follow">Join</button></div><div class="trend"><div><small>LEARNING · 980 MEMBERS</small><b>Learn Together</b></div><button class="follow">Join</button></div></div></section>
 <section class="page" id="page-messages"><div class="section-head"><h3>Messages</h3></div><div class="empty-state"><strong>Your conversations start here.</strong>Private messaging will be enabled after secure account and realtime services are connected.</div></section>
 <section class="page" id="page-notifications"><div class="section-head"><h3>Notifications</h3></div><div class="empty-state"><strong>You're all caught up.</strong>Real notifications will appear here when the backend is connected.</div></section>
-<section class="page" id="page-profile"><div class="hero"><div class="avatar" style="width:66px;height:66px;font-size:25px;border:3px solid #ffffff80">Y</div><h2 style="margin-top:16px">Your NEXORA profile</h2><p>Your profile will become public when you create an account.</p></div><div class="section-head"><h3>Your activity</h3></div><div class="empty-state"><strong>Your story is just beginning.</strong>Create your first post to start building your profile.</div></section>
+<section class="page" id="page-profile"><div class="profile-cover" id="profileCover"><div class="cover-tools"><label class="media-pick" for="bannerPicker">＋ Change cover</label><input id="bannerPicker" type="file" accept="image/jpeg,image/png,image/webp" hidden></div></div><div class="profile-head"><div class="profile-avatar-wrap"><div class="avatar profile-avatar" id="profileAvatar">N</div><label class="avatar-edit" for="avatarPicker">＋</label><input id="avatarPicker" type="file" accept="image/jpeg,image/png,image/webp" hidden></div><div class="profile-copy"><h2 id="profileDisplayName">Your NEXORA profile</h2><p id="profileHandle">Your profile will become public when you create an account.</p></div></div><p class="profile-help">Choose a profile picture and a wide cover image. JPG, PNG or WebP · up to 8 MB.</p><div class="section-head"><h3>Your activity</h3></div><div class="empty-state"><strong>Your story is just beginning.</strong>Create your first post to start building your profile.</div></section>
 </main>
 <aside class="rightbar"><div class="search">⌕ <input placeholder="Search NEXORA"></div><div class="widget"><h3>What's happening</h3><div class="trend"><div><small>TECHNOLOGY · TRENDING</small><b>#FutureMakers</b><small>2.8K conversations</small></div><span>↗</span></div><div class="trend"><div><small>CREATIVITY · POPULAR</small><b>#DesignEveryday</b><small>1.4K conversations</small></div><span>↗</span></div><div class="trend"><div><small>COMMUNITY · NEW</small><b>#GoodEnergy</b><small>860 conversations</small></div><span>↗</span></div></div><div class="widget"><h3>People to follow</h3><div class="people"><div class="avatar">N</div><div class="details"><b>Nadia Yusuf</b><small>Creator · Design</small></div><button class="follow">Follow</button></div><div class="people"><div class="avatar" style="background:#dbe9fb">O</div><div class="details"><b>Omar Hassan</b><small>Technology</small></div><button class="follow">Follow</button></div><div class="people"><div class="avatar" style="background:#f4dfca">L</div><div class="details"><b>Layla Ahmed</b><small>Photography</small></div><button class="follow">Follow</button></div></div><div class="footer-note">NEXORA · A space for everyone<br>Built to bring the world closer.<br>Privacy · Terms · Community guidelines</div></aside>
 </div>
 <nav class="mobile-nav" id="mobileNav"><button class="active" data-page="home">⌂<span>Home</span></button><button data-page="explore">⌕<span>Explore</span></button><button data-page="videos">▶<span>Videos</span></button><button class="create-tab" id="mobileCreate">＋<span>Create</span></button><button data-page="messages">▤<span>Inbox</span></button><button data-page="profile">◉<span>Profile</span></button></nav>
 <div class="modal-wrap" id="modal"><div class="modal"><h2>Create a post</h2><textarea id="postText" maxlength="1000" placeholder="What's on your mind?"></textarea><div class="modal-row"><button class="cancel" id="closeModal">Cancel</button><button class="primary" id="publish">Publish post</button></div></div></div>
-<div class="modal-wrap" id="commentsModal"><div class="modal"><h2>Comments</h2><div id="commentsList" class="comments-list"><div class="empty-state">Loading comments…</div></div><form id="commentForm" class="comment-form"><input id="commentInput" maxlength="1000" placeholder="Write a comment…" required><button class="primary" type="submit">Send</button></form><div class="modal-row"><button class="cancel" id="commentsClose" type="button">Close</button></div></div></div><div class="modal-wrap" id="videoModal"><div class="modal"><h2>Upload a video</h2><p class="auth-sub">Share an original video with people around the world. MP4, WebM or MOV · up to 100 MB.</p><form id="videoForm" class="auth-form"><label for="videoCaption">CAPTION</label><textarea id="videoCaption" maxlength="2000" placeholder="Tell people about your video…"></textarea><label for="videoFile">VIDEO FILE</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required><div class="modal-row"><button class="cancel" id="videoCancel" type="button">Cancel</button><button class="primary" id="videoSubmit" type="submit">Upload video</button></div></form><div class="auth-status" id="videoStatus" role="status"></div></div></div><div class="modal-wrap" id="aiVideoModal"><div class="modal"><h2>AI Creator Studio</h2><p class="auth-sub" id="aiCreatorLabel">Create an original clip for a fictional AI channel.</p><form id="aiVideoForm" class="auth-form"><label for="aiVideoPrompt">VIDEO IDEA</label><textarea id="aiVideoPrompt" maxlength="1200" minlength="10" placeholder="Example: A friendly 3D robot explains why the moon changes shape, with colourful educational visuals…" required></textarea><p class="auth-sub">Generated clips are labelled as AI and published to the public video feed. Video generation may use paid provider credits; this feature stays disabled until a responsible adult configures the provider securely.</p><div class="modal-row"><button class="cancel" id="aiVideoCancel" type="button">Close</button><button class="primary" id="aiVideoSubmit" type="submit">Generate &amp; publish</button></div></form><div class="auth-status" id="aiVideoStatus" role="status" aria-live="polite"></div></div></div><div class="modal-wrap" id="authModal" aria-hidden="true"><div class="modal auth-modal">
+<div class="modal-wrap" id="commentsModal"><div class="modal"><h2>Comments</h2><div id="commentsList" class="comments-list"><div class="empty-state">Loading comments…</div></div><form id="commentForm" class="comment-form"><input id="commentInput" maxlength="1000" placeholder="Write a comment…" required><button class="primary" type="submit">Send</button></form><div class="modal-row"><button class="cancel" id="commentsClose" type="button">Close</button></div></div></div><div class="modal-wrap" id="videoCommentsModal"><div class="modal"><h2>Video comments</h2><div id="videoCommentsList" class="comments-list"></div><form id="videoCommentForm" class="comment-form"><input id="videoCommentInput" maxlength="1000" placeholder="Write a comment…" required><button class="primary" type="submit">Send</button></form><div class="modal-row"><button class="cancel" id="videoCommentsClose" type="button">Close</button></div></div></div><div class="modal-wrap" id="videoModal"><div class="modal"><h2>Upload a video</h2><p class="auth-sub">Share an original video with people around the world. MP4, WebM or MOV · up to 100 MB.</p><form id="videoForm" class="auth-form"><label for="videoCaption">CAPTION</label><textarea id="videoCaption" maxlength="2000" placeholder="Tell people about your video…"></textarea><label for="videoFile">VIDEO FILE</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required><div class="modal-row"><button class="cancel" id="videoCancel" type="button">Cancel</button><button class="primary" id="videoSubmit" type="submit">Upload video</button></div></form><div class="auth-status" id="videoStatus" role="status"></div></div></div><div class="modal-wrap" id="aiVideoModal"><div class="modal"><h2>AI Creator Studio</h2><p class="auth-sub" id="aiCreatorLabel">Create an original clip for a fictional AI channel.</p><form id="aiVideoForm" class="auth-form"><label for="aiVideoPrompt">VIDEO IDEA</label><textarea id="aiVideoPrompt" maxlength="1200" minlength="10" placeholder="Example: A friendly 3D robot explains why the moon changes shape, with colourful educational visuals…" required></textarea><p class="auth-sub">Generated clips are labelled as AI and published to the public video feed. Video generation may use paid provider credits; this feature stays disabled until a responsible adult configures the provider securely.</p><div class="modal-row"><button class="cancel" id="aiVideoCancel" type="button">Close</button><button class="primary" id="aiVideoSubmit" type="submit">Generate &amp; publish</button></div></form><div class="auth-status" id="aiVideoStatus" role="status" aria-live="polite"></div></div></div><div class="modal-wrap" id="authModal" aria-hidden="true"><div class="modal auth-modal">
   <div class="auth-brand">NEX<span>O</span>RA</div>
   <p class="auth-sub">Your account connects your world. Sign in or create a secure account.</p>
   <form class="auth-form" id="authForm">
@@ -98,7 +106,7 @@ function showAuthStatus(message,isError=false){const el=$('#authStatus');el.text
 async function syncProfile(user){
   const username=(user.user_metadata?.username||('user_'+user.id.replace(/-/g,'').slice(0,19))).toLowerCase();
   const displayName=user.user_metadata?.display_name||username;
-  let {data:profile,error}=await supabaseClient.from('profiles').select('id,username,display_name,bio,avatar_url').eq('id',user.id).maybeSingle();
+  let {data:profile,error}=await supabaseClient.from('profiles').select('id,username,display_name,bio,avatar_url,banner_url').eq('id',user.id).maybeSingle();
   if(error)throw error;
   if(!profile){
     const {data:created,error:createError}=await supabaseClient.from('profiles').insert({id:user.id,username,display_name:displayName}).select('id,username,display_name,bio,avatar_url').single();
@@ -108,10 +116,31 @@ async function syncProfile(user){
   all('.mini-profile b').forEach(x=>x.textContent=label);
   all('.mini-profile small').forEach(x=>x.textContent='@'+(profile.username||'member'));
   all('.mini-profile .avatar').forEach(x=>x.textContent=label.slice(0,1).toUpperCase());
+  $('#profileDisplayName').textContent=label;$('#profileHandle').textContent='@'+(profile.username||'member')+(profile.bio?' · '+profile.bio:'');
+  const avatar=$('#profileAvatar');avatar.innerHTML=profile.avatar_url?'<img src="'+escapeHTML(profile.avatar_url)+'" alt="Profile picture">':avatarLetter(label);
+  $('#profileCover').style.backgroundImage=profile.banner_url?'url("'+profile.banner_url.replace(/"/g,'%22')+'")':'';
   all('.composer .avatar').forEach(x=>x.textContent=label.slice(0,1).toUpperCase());
   $('#authLaunch').textContent='Sign out';
   const hero=$('#page-profile .hero');if(hero){hero.querySelector('h2').textContent=label;hero.querySelector('p').textContent='@'+(profile.username||'member')+(profile.bio?' · '+profile.bio:'')}
 }
+
+// Profile photo and cover image uploads
+async function uploadProfileImage(file,kind){
+ if(!currentUser){openAuth('signin');toast('Sign in to edit your profile');return}if(!file)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('Choose a JPG, PNG or WebP image');return}
+ if(file.size>8*1024*1024){toast('Image must be 8 MB or smaller');return}
+ const path=currentUser.id+'/'+kind+'-'+crypto.randomUUID()+'.'+(file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg');
+ toast('Uploading image…');const {error:upErr}=await supabaseClient.storage.from('nexora-profiles').upload(path,file,{contentType:file.type,upsert:false});
+ if(upErr){toast('Upload failed: '+upErr.message);return}
+ const url=supabaseClient.storage.from('nexora-profiles').getPublicUrl(path).data.publicUrl,field=kind==='avatar'?'avatar_url':'banner_url';
+ const {error}=await supabaseClient.from('profiles').update({[field]:url}).eq('id',currentUser.id);
+ if(error){toast('Profile update failed: '+error.message);return}
+ if(kind==='avatar')$('#profileAvatar').innerHTML='<img src="'+escapeHTML(url)+'" alt="Profile picture">';else $('#profileCover').style.backgroundImage='url("'+url+'")';
+ toast(kind==='avatar'?'Profile picture updated':'Cover image updated');
+}
+$('#avatarPicker').addEventListener('change',e=>uploadProfileImage(e.target.files[0],'avatar'));
+$('#bannerPicker').addEventListener('change',e=>uploadProfileImage(e.target.files[0],'banner'));
+
 authForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const email=$('#authEmail').value.trim(),password=$('#authPassword').value;
@@ -256,7 +285,7 @@ $('#aiVideoForm').addEventListener('submit',async e=>{
 async function loadVideos(){
  const el=$('#videoFeed');if(!el)return;
  el.innerHTML='<div class="empty-state">Loading worldwide videos…</div>';
- const {data,error}=await supabaseClient.from('videos').select('id,caption,storage_path,video_url,created_at,profiles(username,display_name),ai_creators(handle,display_name)').order('created_at',{ascending:false}).limit(40);
+ const {data,error}=await supabaseClient.from('videos').select('id,caption,storage_path,video_url,created_at,profiles(username,display_name),ai_creators(handle,display_name),video_likes(user_id),video_comments(id),video_shares(user_id)').order('created_at',{ascending:false}).limit(40);
  if(error){el.innerHTML='<div class="empty-state"><strong>Videos could not load</strong>'+escapeHTML(error.message)+'</div>';return}
  if(!data.length){el.innerHTML='<div class="empty-state"><strong>The video feed is ready</strong>No public videos have been uploaded yet. Upload the first one.</div>';return}
  el.innerHTML=data.map(v=>{
@@ -264,8 +293,40 @@ async function loadVideos(){
   if(v.storage_path){url=supabaseClient.storage.from('nexora-videos').getPublicUrl(v.storage_path).data.publicUrl}
   const creator=v.ai_creators?.display_name||v.profiles?.display_name||v.profiles?.username||'NEXORA creator';
   const label=v.ai_creators?'AI CREATOR':'COMMUNITY CREATOR';
-  return '<article class="video-card"><div class="video-meta"><b>'+escapeHTML(creator)+'</b> · '+label+' · '+niceTime(v.created_at)+'</div><video controls playsinline preload="metadata" src="'+escapeHTML(url||'')+'"></video><div class="video-caption">'+escapeHTML(v.caption||'')+'</div></article>'
+  const likes=v.video_likes||[],liked=!!currentUser&&likes.some(x=>x.user_id===currentUser.id),comments=v.video_comments||[],shares=v.video_shares||[];
+  return '<article class="video-card" data-video-id="'+v.id+'"><div class="video-meta"><b>'+escapeHTML(creator)+'</b> · '+label+' · '+niceTime(v.created_at)+'</div><video controls playsinline preload="metadata" src="'+escapeHTML(url||'')+'"></video><div class="video-caption">'+escapeHTML(v.caption||'')+'</div><div class="video-actions"><button type="button" data-video-like class="'+(liked?'liked':'')+'">♥ <span>'+likes.length+'</span> Likes</button><button type="button" data-video-comments>◯ <span>'+comments.length+'</span> Comments</button><button type="button" data-video-share>↗ <span>'+shares.length+'</span> Shares</button></div></article>'
  }).join('');
+ el.querySelectorAll('[data-video-like]').forEach(b=>b.addEventListener('click',toggleVideoLike));
+ el.querySelectorAll('[data-video-comments]').forEach(b=>b.addEventListener('click',()=>openVideoComments(b.closest('[data-video-id]').dataset.videoId)));
+ el.querySelectorAll('[data-video-share]').forEach(b=>b.addEventListener('click',shareVideo));
+}
+async function toggleVideoLike(e){
+ if(!currentUser){openAuth('signin');toast('Sign in to like videos');return}
+ const b=e.currentTarget,id=b.closest('[data-video-id]').dataset.videoId,was=b.classList.contains('liked');b.disabled=true;
+ const result=was?await supabaseClient.from('video_likes').delete().eq('video_id',id).eq('user_id',currentUser.id):await supabaseClient.from('video_likes').insert({video_id:id,user_id:currentUser.id});
+ if(result.error){b.disabled=false;toast(result.error.message);return}await loadVideos();
+}
+let activeVideoComment=null;
+async function openVideoComments(id){
+ activeVideoComment=id;$('#videoCommentsModal').classList.add('open');$('#videoCommentsList').innerHTML='<div class="empty-state">Loading comments…</div>';
+ const {data,error}=await supabaseClient.from('video_comments').select('id,body,created_at,profiles(username,display_name)').eq('video_id',id).order('created_at',{ascending:true}).limit(100);
+ if(error){$('#videoCommentsList').textContent=error.message;return}
+ $('#videoCommentsList').innerHTML=data.length?data.map(c=>'<div class="comment-row"><b>'+escapeHTML(c.profiles?.display_name||c.profiles?.username||'Member')+' · '+niceTime(c.created_at)+'</b>'+escapeHTML(c.body)+'</div>').join(''):'<div class="empty-state">No comments yet. Start the conversation.</div>';
+}
+$('#videoCommentsClose').onclick=()=>$('#videoCommentsModal').classList.remove('open');
+$('#videoCommentsModal').addEventListener('click',e=>{if(e.target.id==='videoCommentsModal')e.currentTarget.classList.remove('open')});
+$('#videoCommentForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!currentUser){openAuth('signin');return}const body=$('#videoCommentInput').value.trim();if(!body||!activeVideoComment)return;
+ const {error}=await supabaseClient.from('video_comments').insert({video_id:activeVideoComment,author_id:currentUser.id,body});
+ if(error){toast(error.message);return}$('#videoCommentInput').value='';await openVideoComments(activeVideoComment);await loadVideos();toast('Comment published');
+});
+async function shareVideo(e){
+ const id=e.currentTarget.closest('[data-video-id]').dataset.videoId,url=location.href.split('#')[0]+'#video-'+id;
+ if(!currentUser){openAuth('signin');toast('Sign in to share videos');return}
+ const {error}=await supabaseClient.from('video_shares').upsert({video_id:id,user_id:currentUser.id},{onConflict:'user_id,video_id',ignoreDuplicates:true});
+ if(error){toast(error.message);return}
+ try{if(navigator.share)await navigator.share({title:'NEXORA video',text:'Watch this video on NEXORA',url});else{await navigator.clipboard.writeText(url);toast('Video link copied')}}catch(err){if(err.name!=='AbortError')toast('Share link: '+url)}
+ await loadVideos();
 }
 $('#videoUploadOpen').onclick=()=>{if(!currentUser){openAuth('signin');toast('Sign in to upload videos');return}videoModal.classList.add('open')};
 $('#videoCancel').onclick=()=>videoModal.classList.remove('open');
@@ -295,6 +356,14 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){loadGlobalFeed();loadVideos();loadAiCreators()}
 });
 loadGlobalFeed();loadVideos();loadAiCreators();
+
+
+// Installable PWA experience
+let deferredInstallPrompt=null;const installButton=$('#installApp');
+if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone){installButton.textContent='✓ Installed';installButton.disabled=true}
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.textContent='↓ Install app';installButton.hidden=false});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.textContent='✓ Installed';installButton.disabled=true;toast('NEXORA installed successfully')});
+installButton.addEventListener('click',async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(choice?.outcome==='accepted')toast('NEXORA is installing');return}if(/iphone|ipad|ipod/i.test(navigator.userAgent)){toast('To install: tap Share, then Add to Home Screen');return}toast('Open your browser menu and choose Install app or Add to Home screen')});
 
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
