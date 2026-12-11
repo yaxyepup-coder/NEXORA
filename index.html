@@ -202,7 +202,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   if(currentUser&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'))setTimeout(()=>syncProfile(currentUser).then(loadConversations).catch(e=>toast('Profile setup: '+e.message)),0);
   if(!currentUser){all('.mini-profile b').forEach(x=>x.textContent='Your profile');all('.mini-profile small').forEach(x=>x.textContent='Welcome to NEXORA')}
 });
-(async()=>{const {data:{session}}=await supabaseClient.auth.getSession();currentUser=session?.user||null;if(currentUser){try{await syncProfile(currentUser)}catch(e){toast('Profile could not load: '+e.message)}}})();
+(async()=>{const {data:{session}}=await supabaseClient.auth.getSession();currentUser=session?.user||null;if(currentUser){try{await syncProfile(currentUser);await loadConversations()}catch(e){toast('Profile could not load: '+e.message)}}})();
 
 
 /* NEXORA global social + video systems */
