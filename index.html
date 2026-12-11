@@ -356,6 +356,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
  currentUser=session?.user||null;
  if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){loadGlobalFeed();loadVideos();loadAiCreators()}
 });
+if(location.hash.startsWith('#video-'))go('videos');
 loadGlobalFeed();loadVideos();loadAiCreators();
 
 
