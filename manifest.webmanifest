@@ -1,1 +1,18 @@
-{"name":"NEXORA","short_name":"NEXORA","start_url":"/","display":"standalone","background_color":"#f6faf7","theme_color":"#0b9b68","description":"Your world, in motion.","icons":[{"src":"/assets/nexora.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "NEXORA",
+  "short_name": "NEXORA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6faf7",
+  "theme_color": "#0b9b68",
+  "description": "Your world, in motion.",
+  "icons": [
+    {
+      "src": "./assets/nexora.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
