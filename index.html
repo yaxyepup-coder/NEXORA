@@ -658,9 +658,8 @@ async function loadConversations(){
  if(error){box.innerHTML='<div class="dm-hint">'+escapeHTML(error.message)+'</div>';return}
  const latest=new Map();(data||[]).forEach(m=>{const peer=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;if(!latest.has(peer))latest.set(peer,m)});
  const ids=[...latest.keys()];
- const {data:people,error:profileError}=await supabaseClient.from('profiles').select('id,username,display_name,avatar_url,is_verified').in('id',ids);
- if(profileError){box.innerHTML='<div class="dm-hint">'+escapeHTML(profileError.message)+'</div>';return}
- const map=new Map((people||[]).map(p=>[p.id,p]));people?.forEach(p=>window.nexoraPeople.set(p.id,p));
+ let people=[];if(ids.length){const result=await supabaseClient.from('profiles').select('id,username,display_name,avatar_url,is_verified').in('id',ids);if(result.error){box.innerHTML='<div class="dm-hint">'+escapeHTML(result.error.message)+'</div>';return}people=result.data||[]}
+ const map=new Map(people.map(p=>[p.id,p]));people.forEach(p=>window.nexoraPeople.set(p.id,p));
  box.innerHTML='<div class="dm-conversation '+(selectedFarahAI?'active':'')+'" data-open-farah><div class="avatar" style="background:linear-gradient(135deg,#0b9b68,#b7e879);color:white">F</div><div class="dm-person"><b>Farah AI ✦</b><small>Send a picture · Get 3 replies</small></div></div>'+(!ids.length?'<div class="dm-hint">No other conversations yet. Search for a member above.</div>':ids.map(id=>{const p=map.get(id)||{id,username:'member'},m=latest.get(id),preview=m.body.startsWith('[[NEXORA_VIDEO_SHARE:')?'Shared a video':m.body;return '<div class="dm-conversation '+(!selectedFarahAI&&selectedDmPeer?.id===id?'active':'')+'" data-open-dm="'+id+'"><div class="avatar">'+(p.avatar_url?'<img src="'+escapeHTML(p.avatar_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':avatarLetter(p.display_name||p.username))+'</div><div class="dm-person"><b>'+escapeHTML(p.display_name||p.username)+verifiedBadge(p.is_verified)+'</b><small>'+escapeHTML(preview)+'</small></div></div>'}).join(''));
 }
 $('#dmConversationList').addEventListener('click',e=>{const ai=e.target.closest('[data-open-farah]');if(ai){openFarahAI();return}const row=e.target.closest('[data-open-dm]');if(row)openDirectMessage(window.nexoraPeople.get(row.dataset.openDm))});
