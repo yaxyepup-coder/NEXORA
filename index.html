@@ -397,7 +397,7 @@ async function loadVideos(){
  el.querySelectorAll('[data-video-play]').forEach(b=>b.addEventListener('click',()=>{const video=b.closest('[data-video-id]').querySelector('video');if(video.paused){video.play().catch(()=>{});b.textContent='Ⅱ'}else{video.pause();b.textContent='▶'}}));
  el.querySelectorAll('[data-video-sound]').forEach(b=>b.addEventListener('click',()=>{const video=b.closest('[data-video-id]').querySelector('video');video.muted=!video.muted;b.querySelector('.action-icon').textContent=video.muted?'♫':'🔊';b.setAttribute('aria-label',video.muted?'Unmute video':'Mute video')}));
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target;if(entry.isIntersecting&&entry.intersectionRatio>.65)video.play().catch(()=>{});else video.pause()}),{threshold:[.2,.65,.9]});
- el.querySelectorAll('video.nexora-video').forEach(video=>observer.observe(video));
+ el.querySelectorAll('video.nexora-video').forEach(video=>{observer.observe(video);video.addEventListener('click',()=>{if(video.paused)video.play().catch(()=>{});else video.pause()})});
  const wanted=location.hash.match(/^#video-(.+)$/);if(wanted){const target=el.querySelector('[data-video-id="'+CSS.escape(wanted[1])+'"]');if(target)setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),120)}
 }
 async function toggleVideoLike(e){
