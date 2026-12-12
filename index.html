@@ -78,14 +78,32 @@ body.dark-mode .cancel{background:#23382d;color:#d5e4da}
 
 /* Clearer video controls and accessible touch targets */
 .video-mode .video-side-actions{z-index:5;right:12px;bottom:105px;gap:13px}.video-mode .video-action{min-width:58px;min-height:54px;padding:7px 4px;border-radius:14px;background:linear-gradient(180deg,#07140e9c,#07140e70);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff}.video-mode .video-action .action-icon{font-size:25px}.video-mode .video-comments-action{min-width:68px}.video-mode .video-comments-action .action-icon{font-size:24px}.video-mode .video-action:active{transform:scale(.94)}.video-mode .video-action.liked{color:#ff6c8b}
+/* Live notifications */
+.notification-list{display:grid;gap:9px}
+.notification-row{display:flex;align-items:center;gap:12px;padding:14px;background:var(--white);border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:transform .18s,border-color .18s;animation:rise .28s both}
+.notification-row:hover{transform:translateY(-2px);border-color:#a8d9bb}
+.notification-row.unread{background:linear-gradient(110deg,#eaf8ef,var(--white) 68%);border-color:#c8e9d2}
+.notification-row .notification-avatar{width:42px;height:42px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#d7f2df;color:#176341;font-weight:800}
+.notification-avatar img{width:100%;height:100%;object-fit:cover}
+.notification-copy{flex:1;min-width:0;font-size:13px;line-height:1.5;color:var(--ink)}
+.notification-copy small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.notification-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#0b9b68}
+.notification-count{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#e64d6d;color:white;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.notification-count[hidden]{display:none}
+.side-count{margin-left:auto}
+.notification-jump{position:relative}
+.notification-jump .notification-count{position:absolute;right:-5px;top:-5px;border:2px solid var(--paper)}
+body.dark-mode .notification-row{background:#112219;border-color:#263b30}
+body.dark-mode .notification-row.unread{background:linear-gradient(110deg,#183d2c,#112219 70%);border-color:#315d43}
+body.dark-mode .notification-copy{color:var(--ink)}
 </style>
 </head>
 <body><div class="ambient"></div><div class="intro"><div><div class="intro-mark">NEX<span>O</span>RA</div><div class="intro-line"></div></div></div>
 <div class="app">
 <aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="./assets/nexora.svg" alt=""></div>NEXORA</div><nav class="nav" id="sideNav">
-<button class="active" data-page="home">⌂ <span>Home</span></button><button data-page="explore">⌕ <span>Explore</span></button><button data-page="videos">▶ <span>Videos</span></button><button data-page="communities">◈ <span>Communities</span></button><button data-page="messages">▤ <span>Messages</span></button><button data-page="notifications">♧ <span>Notifications</span></button><button data-page="profile">◉ <span>My profile</span></button>
+<button class="active" data-page="home">⌂ <span>Home</span></button><button data-page="explore">⌕ <span>Explore</span></button><button data-page="videos">▶ <span>Videos</span></button><button data-page="communities">◈ <span>Communities</span></button><button data-page="messages">▤ <span>Messages</span></button><button data-page="notifications">♧ <span>Notifications</span><span class="notification-count side-count" id="sidebarNotificationCount" hidden>0</span></button><button data-page="profile">◉ <span>My profile</span></button>
 </nav><button class="create" id="createBtn">＋ &nbsp; Create a post</button><div class="side-bottom"><div class="mini-profile"><div class="avatar">Y</div><div><b>Your profile</b><small>Welcome to NEXORA</small></div><span style="margin-left:auto">•••</span></div></div></aside>
-<main><div class="topbar"><div class="greeting"><small>THURSDAY · YOUR SPACE TO CONNECT</small><h1 id="pageTitle">Good evening ✨</h1></div><div class="top-actions"><button class="icon-btn" aria-label="Search" id="searchJump">⌕</button><button class="icon-btn" aria-label="Notifications" data-go="notifications">♧</button><button class="icon-btn theme-toggle" id="themeToggle" aria-label="Switch theme" title="Switch theme">◐</button><button class="install-app" id="installApp" type="button">↓ Install app</button><button class="auth-launch" id="authLaunch">Sign in</button></div></div>
+<main><div class="topbar"><div class="greeting"><small>THURSDAY · YOUR SPACE TO CONNECT</small><h1 id="pageTitle">Good evening ✨</h1></div><div class="top-actions"><button class="icon-btn" aria-label="Search" id="searchJump">⌕</button><button class="icon-btn notification-jump" aria-label="Notifications" data-go="notifications" id="notificationJump">♧<span class="notification-count" id="topNotificationCount" hidden>0</span></button><button class="icon-btn theme-toggle" id="themeToggle" aria-label="Switch theme" title="Switch theme">◐</button><button class="install-app" id="installApp" type="button">↓ Install app</button><button class="auth-launch" id="authLaunch">Sign in</button></div></div>
 <section class="page active" id="page-home">
 <div class="hero"><div class="eyebrow">A new kind of social space</div><h2>Your world.<br>In motion.</h2><p>Meet people, share ideas and discover the things that move you.</p><button id="discoverBtn">Explore NEXORA ↗</button><div class="hero-orb"></div></div>
 <div class="composer"><div class="avatar">Y</div><input id="quickPost" placeholder="Share something with your world..."><button id="quickCreate">Create</button></div>
@@ -94,7 +112,7 @@ body.dark-mode .cancel{background:#23382d;color:#d5e4da}
 <section class="page" id="page-explore"><div class="search" style="margin-bottom:8px">⌕ <input placeholder="Search people by username or name…" id="exploreSearch" autocomplete="off"></div><div id="peopleSearchResults" class="people-search-results"></div><div class="hero"><div class="eyebrow">Discover something new</div><h2>Find your next<br>inspiration.</h2><p>Explore conversations, creators and communities from around the world.</p></div><div class="section-head"><h3>Trending topics</h3></div><div class="widget"><div class="trend"><div><small>DESIGN</small><b>#CreativeWorld</b><small>Topic spotlight</small></div></div><div class="trend"><div><small>TECHNOLOGY</small><b>#FutureMakers</b><small>Topic spotlight</small></div></div><div class="trend"><div><small>COMMUNITY</small><b>#DailyInspiration</b><small>Topic spotlight</small></div></div></div><div class="section-head"><h3>People you may know</h3></div><div class="widget" id="explorePeople"></div></section>
 <section class="page" id="page-videos"><div class="hero"><div class="eyebrow">NEXORA VIDEO · WORLDWIDE</div><h2>Watch what<br>moves you.</h2><p>Discover community videos and meet clearly labelled fictional AI creators.</p><button id="videoUploadOpen">＋ Upload a video</button></div><div class="section-head"><h3>AI creator channels</h3><span style="font-size:11px;color:#718078">Fictional · AI-labelled</span></div><div class="creator-grid" id="aiCreators"><div class="empty-state">Loading AI creator channels…</div></div><div class="section-head"><h3>Global video feed</h3><button id="refreshVideos">Refresh ↻</button></div><div class="video-feed" id="videoFeed"><div class="empty-state"><strong>No videos yet</strong>Be the first to upload a video to NEXORA.</div></div></section><section class="page" id="page-communities"><div class="hero"><div class="eyebrow">Find your people</div><h2>Belong to<br>something bigger.</h2><p>Create a real community, meet people with shared interests and grow together.</p><button id="communityCreate" type="button">＋ Create community</button></div><div class="section-head"><h3>Communities around the world</h3><button id="refreshCommunities" type="button">Refresh ↻</button></div><div id="communityList" class="community-grid"><div class="empty-state">Loading communities…</div></div></section>
 <section class="page" id="page-messages"><div class="section-head"><h3>Private messages</h3><span class="dm-secure-label">PRIVATE · ACCOUNT-TO-ACCOUNT</span></div><div class="dm-layout"><aside class="dm-sidebar"><div class="search">⌕ <input id="dmPeopleSearch" placeholder="Find a member…" autocomplete="off"></div><div id="dmPeopleResults" class="people-search-results"><div class="dm-hint">Search by username to find someone and start a conversation.</div></div><div class="dm-list-heading">Recent conversations</div><div id="dmConversationList"><div class="dm-hint">Your conversations will appear here.</div></div></aside><section class="dm-thread"><div id="dmThreadHeader" class="dm-thread-header"><strong>Select a conversation</strong><span>Choose someone from search or your recent messages.</span></div><div id="dmMessages" class="dm-messages"><div class="dm-hint">Your private messages appear here.</div></div><form id="dmSendForm" class="dm-send-form"><input id="dmMessageInput" maxlength="4000" placeholder="Write a private message…" autocomplete="off" disabled><button id="dmSendButton" type="submit" disabled>Send</button></form></section></div></section>
-<section class="page" id="page-notifications"><div class="section-head"><h3>Notifications</h3></div><div class="empty-state"><strong>Notifications are not live yet.</strong>Real likes, comments, follows and message alerts will appear here once the notifications system is implemented.</div></section>
+<section class="page" id="page-notifications"><div class="section-head"><div><h3>Notifications</h3><small style="display:block;color:var(--muted);font-size:11px;margin-top:4px">Your activity, all in one place.</small></div><button class="follow" id="markAllNotificationsRead" type="button">Mark all as read</button></div><div id="notificationList" class="notification-list"><div class="empty-state">Sign in to see your notifications.</div></div></section>
 <section class="page" id="page-profile"><div class="profile-cover" id="profileCover"><div class="cover-tools"><label class="media-pick" for="bannerPicker">＋ Change cover</label><input id="bannerPicker" type="file" accept="image/jpeg,image/png,image/webp" hidden></div></div><div class="profile-head"><div class="profile-avatar-wrap"><div class="avatar profile-avatar" id="profileAvatar">N</div><label class="avatar-edit" for="avatarPicker">＋</label><input id="avatarPicker" type="file" accept="image/jpeg,image/png,image/webp" hidden></div><div class="profile-copy"><h2 id="profileDisplayName">Your NEXORA profile</h2><p id="profileHandle">Your profile will become public when you create an account.</p></div></div><p class="profile-help">Choose a profile picture and a wide cover image. JPG, PNG or WebP · up to 8 MB.</p><div class="section-head"><h3>Your activity</h3></div><div class="empty-state"><strong>Your story is just beginning.</strong>Create your first post to start building your profile.</div></section>
 </main>
 <aside class="rightbar"><div class="search">⌕ <input id="rightbarSearch" placeholder="Search members…" autocomplete="off"></div><div class="widget"><h3>Topics to explore</h3><div class="trend"><div><small>TECHNOLOGY</small><b>#FutureMakers</b></div></div><div class="trend"><div><small>CREATIVITY</small><b>#DesignEveryday</b></div></div><div class="trend"><div><small>COMMUNITY</small><b>#GoodEnergy</b></div></div></div><div class="widget"><h3>Find your people</h3><p style="font-size:12px;line-height:1.6;color:var(--muted)">Discover real NEXORA members by searching their name or username.</p><button class="follow" id="rightbarExplore">Explore members ↗</button></div><div class="footer-note">NEXORA · A space for everyone<br>Built to bring the world closer.<br>Privacy · Terms · Community guidelines</div></aside>
@@ -122,12 +140,12 @@ const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const SUPABASE_URL='https://evydjprfnnsfqpkrccup.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_uGmO1m16Yh5G1CTcFML3Vw_H1xozPpm';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let currentUser=null,authMode='signup';
+let currentUser=null,authMode='signup';let notificationsChannel=null,notificationItems=[];
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2400)};
 function nexoraGreeting(){const h=new Date().getHours();return h<12?'Good morning ✨':h<18?'Good afternoon ✨':'Good evening ✨'}
 function updateNexoraGreeting(){const title=$('#pageTitle');if(title&&document.querySelector('#page-home').classList.contains('active'))title.textContent=nexoraGreeting();const sub=document.querySelector('.greeting small');if(sub){const d=new Date();sub.textContent=d.toLocaleDateString(undefined,{weekday:'long'}).toUpperCase()+' · YOUR SPACE TO CONNECT'}}
-function go(page){all('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));all('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const names={home:nexoraGreeting(),explore:'Explore the world',videos:'NEXORA Video',communities:'Find your community',messages:'Your messages',notifications:'Notifications',profile:'Your profile'};$('#pageTitle').textContent=names[page]||'NEXORA';updateNexoraGreeting();document.body.classList.toggle('video-mode',page==='videos');window.scrollTo({top:0,behavior:'smooth'});if(page==='communities')loadCommunities();}
+function go(page){all('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));all('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const names={home:nexoraGreeting(),explore:'Explore the world',videos:'NEXORA Video',communities:'Find your community',messages:'Your messages',notifications:'Notifications',profile:'Your profile'};$('#pageTitle').textContent=names[page]||'NEXORA';updateNexoraGreeting();document.body.classList.toggle('video-mode',page==='videos');window.scrollTo({top:0,behavior:'smooth'});if(page==='communities')loadCommunities();if(page==='notifications')loadNotifications();}
 all('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));all('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));$('#discoverBtn').onclick=()=>go('explore');$('#searchJump').onclick=()=>go('explore');
 const modal=$('#modal');function openModal(){modal.classList.add('open');setTimeout(()=>$('#postText').focus(),100)}function closeModal(){modal.classList.remove('open')}
 $('#createBtn').onclick=$('#mobileCreate').onclick=$('#quickCreate').onclick=openModal;$('#quickPost').addEventListener('keydown',e=>{if(e.key==='Enter')openModal()});$('#quickPost').onclick=openModal;$('#closeModal').onclick=closeModal;modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
@@ -204,16 +222,78 @@ authForm.addEventListener('submit',async e=>{
 supabaseClient.auth.onAuthStateChange((event,session)=>{
   currentUser=session?.user||null;
   $('#authLaunch').textContent=currentUser?'Sign out':'Sign in';
-  if(currentUser&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'))setTimeout(()=>syncProfile(currentUser).then(loadConversations).catch(e=>toast('Profile setup: '+e.message)),0);
-  if(!currentUser){all('.mini-profile b').forEach(x=>x.textContent='Your profile');all('.mini-profile small').forEach(x=>x.textContent='Welcome to NEXORA')}
+  if(currentUser&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'))setTimeout(()=>syncProfile(currentUser).then(async()=>{await loadConversations();await loadNotifications();connectNotificationsRealtime()}).catch(e=>toast('Profile setup: '+e.message)),0);
+  if(!currentUser){if(notificationsChannel){supabaseClient.removeChannel(notificationsChannel);notificationsChannel=null}updateNotificationBadges(0);all('.mini-profile b').forEach(x=>x.textContent='Your profile');all('.mini-profile small').forEach(x=>x.textContent='Welcome to NEXORA')}
 });
-(async()=>{const {data:{session}}=await supabaseClient.auth.getSession();currentUser=session?.user||null;if(currentUser){try{await syncProfile(currentUser);await loadConversations()}catch(e){toast('Profile could not load: '+e.message)}}})();
+(async()=>{const {data:{session}}=await supabaseClient.auth.getSession();currentUser=session?.user||null;if(currentUser){try{await syncProfile(currentUser);await loadConversations();await loadNotifications();connectNotificationsRealtime()}catch(e){toast('Profile could not load: '+e.message)}}})();
 
 
 /* NEXORA global social + video systems */
 let activeCommentPost=null;
 const commentsModal=$('#commentsModal'),videoModal=$('#videoModal');
 function niceTime(value){const d=new Date(value);return d.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}
+/* Real account notifications: rows are created by database triggers. */
+function updateNotificationBadges(unread){
+ const count=Math.max(0,Number(unread)||0);
+ ['#topNotificationCount','#sidebarNotificationCount'].forEach(sel=>{const el=$(sel);if(!el)return;el.textContent=count>99?'99+':String(count);el.hidden=count===0});
+}
+function notificationText(n){
+ const actor=n.actor?.display_name||n.actor?.username||'A NEXORA member';
+ const copy={follow:'started following you',post_like:'liked your post',post_comment:'commented on your post',video_like:'liked your video',video_comment:'commented on your video',message:'sent you a message'};
+ return '<b>'+escapeHTML(actor)+'</b> '+(copy[n.type]||'interacted with you');
+}
+function renderNotifications(){
+ const box=$('#notificationList');if(!box)return;
+ if(!currentUser){box.innerHTML='<div class="empty-state"><strong>Sign in to see your activity.</strong>Your follows, likes, comments and messages will appear here.</div>';updateNotificationBadges(0);return}
+ if(!notificationItems.length){box.innerHTML='<div class="empty-state"><strong>You’re all caught up.</strong>When someone follows you, likes or comments on your content, or sends you a message, it will show up here.</div>';updateNotificationBadges(0);return}
+ const unread=notificationItems.filter(n=>!n.read_at).length;updateNotificationBadges(unread);
+ box.innerHTML=notificationItems.map(n=>{
+  const p=n.actor||{},avatar=p.avatar_url?'<img src="'+escapeHTML(p.avatar_url)+'" alt="">':avatarLetter(p.display_name||p.username);
+  return '<article class="notification-row '+(!n.read_at?'unread':'')+'" role="button" tabindex="0" data-notification-id="'+n.id+'"><div class="notification-avatar">'+avatar+'</div><div class="notification-copy">'+notificationText(n)+'<small>'+niceTime(n.created_at)+'</small></div>'+(!n.read_at?'<span class="notification-dot" aria-label="Unread"></span>':'')+'</article>';
+ }).join('');
+}
+async function loadNotifications(){
+ const box=$('#notificationList');if(!box)return;
+ if(!currentUser){renderNotifications();return}
+ box.innerHTML='<div class="empty-state">Loading your notifications…</div>';
+ const {data,error}=await supabaseClient.from('notifications').select('id,type,created_at,read_at,post_id,video_id,message_id,actor:profiles!notifications_actor_id_fkey(id,username,display_name,avatar_url)').eq('recipient_id',currentUser.id).order('created_at',{ascending:false}).limit(60);
+ if(error){box.innerHTML='<div class="empty-state"><strong>Notifications could not load.</strong>'+escapeHTML(error.message)+'</div>';return}
+ notificationItems=data||[];renderNotifications();
+}
+function connectNotificationsRealtime(){
+ if(notificationsChannel){supabaseClient.removeChannel(notificationsChannel);notificationsChannel=null}
+ if(!currentUser)return;
+ notificationsChannel=supabaseClient.channel('nexora-notifications-'+currentUser.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'recipient_id=eq.'+currentUser.id},payload=>{
+   loadNotifications();toast('You have a new notification');
+  }).subscribe();
+}
+async function markAllNotificationsRead(){
+ if(!currentUser){openAuth('signin');return}
+ const {error}=await supabaseClient.from('notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',currentUser.id).is('read_at',null);
+ if(error){toast('Could not mark notifications read: '+error.message);return}
+ await loadNotifications();toast('All notifications marked as read');
+}
+$('#markAllNotificationsRead').addEventListener('click',markAllNotificationsRead);
+async function openNotification(row){
+ const item=notificationItems.find(n=>n.id===row.dataset.notificationId);if(!item||!currentUser)return;
+ if(!item.read_at){
+  const readAt=new Date().toISOString();
+  const {error}=await supabaseClient.from('notifications').update({read_at:readAt}).eq('id',item.id).eq('recipient_id',currentUser.id);
+  if(error){toast('Could not update notification: '+error.message);return}
+  item.read_at=readAt;renderNotifications();
+ }
+ if(item.type==='message'&&item.actor){openDirectMessage(item.actor);return}
+ if(item.type==='follow'&&item.actor){
+  go('explore');const search=$('#exploreSearch');search.value=item.actor.username||'';if(search.value)searchNexoraPeople(search.value,'#peopleSearchResults');return;
+ }
+ if(item.post_id){go('home');await loadGlobalFeed();const target=document.querySelector('[data-post-id="'+CSS.escape(item.post_id)+'"]');if(target)target.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(item.video_id){go('videos');await loadVideos();const target=document.querySelector('[data-video-id="'+CSS.escape(item.video_id)+'"]');if(target)target.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(item.actor){go('explore');const search=$('#exploreSearch');search.value=item.actor.username||'';if(search.value)searchNexoraPeople(search.value,'#peopleSearchResults')}
+}
+$('#notificationList').addEventListener('click',e=>{const row=e.target.closest('[data-notification-id]');if(row)openNotification(row)});
+$('#notificationList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-notification-id]')){e.preventDefault();openNotification(e.target)}});
+
 function avatarLetter(name){return escapeHTML((name||'N').slice(0,1).toUpperCase())}
 async function loadGlobalFeed(){
   const feed=$('#feed'); if(!feed)return;
