@@ -959,6 +959,9 @@ $('#videoTopUi').addEventListener('click',e=>{
  if(e.target.closest('[data-video-search]'))go('explore');
 });
 
+const NEXORA_VIDEO_RESUME_KEY='nexora-video-resume-v1';
+function saveVideoResume(video){const card=video?.closest('.video-card');if(!card)return;try{localStorage.setItem(NEXORA_VIDEO_RESUME_KEY,JSON.stringify({videoId:card.dataset.videoId,time:Number(video.currentTime)||0,at:Date.now()}))}catch{}}
+function readVideoResume(){try{const raw=localStorage.getItem(NEXORA_VIDEO_RESUME_KEY);if(!raw)return null;const data=JSON.parse(raw);if(!data||Date.now()-Number(data.at)>7*86400000)return null;return data}catch{return null}}
 async function loadVideos(){
  const el=$('#videoFeed');if(!el)return;
  el.innerHTML='<div class="empty-state">Loading worldwide videos…</div>';
@@ -1001,11 +1004,13 @@ async function loadVideos(){
   video.muted=false;video.defaultMuted=false;video.volume=1;
   const syncPlayState=()=>{card?.classList.toggle('video-paused',video.paused);if(playButton)playButton.textContent=video.paused?'▶':'Ⅱ';if(playButton)playButton.setAttribute('aria-label',video.paused?'Play video':'Pause video')};
   video.addEventListener('play',syncPlayState);video.addEventListener('pause',syncPlayState);video.addEventListener('ended',syncPlayState);
+  video.addEventListener('timeupdate',()=>{if(!video.paused)saveVideoResume(video)});
   playButton?.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();try{if(video.paused)await video.play();else video.pause()}catch(err){card?.classList.add('video-paused');toast('Tap play again if your browser blocked playback')}});
   video.addEventListener('click',()=>{if(video.paused)video.play().catch(()=>card?.classList.add('video-paused'));else video.pause()});
   syncPlayState();observer.observe(video);
  });
- const wanted=location.hash.match(/^#video-(.+)$/);if(wanted){const target=el.querySelector('[data-video-id="'+CSS.escape(wanted[1])+'"]');if(target)setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),120)}
+ const wanted=location.hash.match(/^#video-(.+)$/);const resume=readVideoResume();const targetId=wanted?.[1]||resume?.videoId;
+ if(targetId){const target=el.querySelector('[data-video-id="'+CSS.escape(targetId)+'"]');if(target)setTimeout(()=>{target.scrollIntoView({behavior:'auto',block:'start'});const video=target.querySelector('video');if(video&&resume?.videoId===targetId&&Number.isFinite(resume.time)){const seek=()=>{try{video.currentTime=Math.min(resume.time,Math.max(0,(video.duration||resume.time)-0.25))}catch{}};if(video.readyState>=1)seek();else video.addEventListener('loadedmetadata',seek,{once:true})}try{localStorage.removeItem(NEXORA_VIDEO_RESUME_KEY)}catch{}},180)}
 }
 
 async function recordVideoView(card){
@@ -1349,10 +1354,8 @@ updateNexoraGreeting();setInterval(updateNexoraGreeting,60000);
 if('serviceWorker'in navigator && location.protocol.startsWith('http')){
  const SW_RELOAD_KEY='nexora-sw-update-reload';
  try{if(sessionStorage.getItem(SW_RELOAD_KEY)==='1')sessionStorage.removeItem(SW_RELOAD_KEY)}catch{}
- navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  try{if(sessionStorage.getItem(SW_RELOAD_KEY)==='1')return;sessionStorage.setItem(SW_RELOAD_KEY,'1')}catch{}
-  location.reload();
- });
+ // Never force-reload on service-worker takeover: that interrupts playback and terminates LIVE.
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{try{sessionStorage.setItem('nexora-update-ready','1')}catch{}});
  window.addEventListener('load',async()=>{
   try{const registration=await navigator.serviceWorker.register('./sw.js');await registration.update()}catch(error){console.warn('NEXORA update check failed',error)}
  });
