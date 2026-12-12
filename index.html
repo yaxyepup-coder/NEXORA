@@ -374,6 +374,26 @@ body.live-gift-picker-open #videoGiftModal .gift-close{background:#ffffff16!impo
 @keyframes universeStars{from{opacity:.35;filter:brightness(.8)}to{opacity:1;filter:brightness(1.6)}}
 @media(max-width:520px){.live-gift-universe-show .live-universe-core{width:min(78vw,330px);top:62%}.live-gift-universe-show .live-universe-grand-ring{top:62%}}
 
+
+/* Full dark theme: cover every light surface, including newer app sections. */
+body.dark-mode{background:#050b08!important;color:#e8f2eb!important;--ink:#e8f2eb;--muted:#a3b5aa;--line:#293a30;--paper:#09150f;--white:#101f17;--bg:#09150f;--shadow:0 18px 55px #0007;color-scheme:dark}
+body.dark-mode .app,body.dark-mode main,body.dark-mode .page.active{background:transparent!important;color:var(--ink)}
+body.dark-mode :is(.mini-profile,.composer,.post,.widget,.empty-state,.creator-card,.video-card,.modal,.dm-sidebar,.dm-thread,.person-result,.notification-row,.news-card,.my-video-card,.community-card,.profile-panel,.settings-panel,.settings-card,.analytics-card,.saved-card,.draft-card,.creator-panel,.ai-engagement-panel,.ai-review-card,.ai-comment-row,.live-lobby-card,.live-session-card,.live-chat-panel,.live-gift-panel,.gift-panel,.gift-choice,.share-panel,.share-friend-row,.news-reader-panel,.search,.icon-btn,.install-app,.auth-form input,.comment-form input,.modal textarea,.dm-send-form input,.community-form input,.community-form textarea){background:#101f17!important;border-color:#293a30!important;color:#e8f2eb!important;box-shadow:0 12px 32px #0003}
+body.dark-mode :is(.notification-row.unread,.ai-engagement-panel){background:linear-gradient(120deg,#183326,#101f17)!important}
+body.dark-mode :is(.post-text,.video-caption,.post-actions button,.video-meta,.creator-card p,.news-card p,.notification-copy,.ai-engagement-panel p,.my-video-stats span,.profile-help,.search-hint,.dm-hint,.auth-sub,.auth-form label,.community-form label){color:#b8c9bf!important}
+body.dark-mode :is(.search input,.composer input,.auth-form input,.comment-form input,.dm-send-form input,.community-form input,.community-form textarea,.modal textarea){background:#09150f!important;color:#e8f2eb!important;border-color:#344a3c!important}
+body.dark-mode :is(.mobile-nav,.news-categories button,.video-actions button,.comment-row,.dm-bubble,.share-friend-row,.my-video-stats span,.follow,.community-action,.cancel){background:#172b20!important;color:#dcebe1!important;border-color:#344a3c!important}
+body.dark-mode :is(.nav button:hover,.nav button.active,.dm-conversation:hover,.dm-conversation.active,.person-result .person-actions button){background:#1b3a2a!important;color:#c4f3d5!important}
+body.dark-mode :is(.section-head h3,.widget h3,.modal h2,.creator-card b,.news-card h4,.community-card h3,.profile-copy h2,.dm-thread-header strong,.dm-list-heading,.trend b,.people b){color:#edf7f0!important}
+body.dark-mode .news-reader-panel{background:#09150f!important}
+body.dark-mode .story-inner{border-color:#09150f}
+body.dark-mode .story.add .story-inner{background:#173526!important;color:#b9f0cf!important}
+body.dark-mode .ai-engagement-panel strong{color:#c5f2d5!important}
+body.dark-mode .my-video-stats span{background:#172b20!important}
+body.dark-mode .install-app{background:#14291d!important;color:#baf0cf!important}
+body.dark-mode .media-pick{background:#14291ded!important;color:#baf0cf!important}
+body.dark-mode .auth-form input::placeholder,body.dark-mode input::placeholder,body.dark-mode textarea::placeholder{color:#82978a!important}
+
 </style>
 </head>
 <body><div class="ambient"></div><div class="intro"><div><div class="intro-mark">NEX<span>O</span>RA</div><div class="intro-line"></div></div></div>
