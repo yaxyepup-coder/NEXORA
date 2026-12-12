@@ -1,4 +1,4 @@
-const CACHE='nexora-shell-v9';
+const CACHE='nexora-shell-v10';
 const BASE=new URL('./',self.registration.scope);
 const CORE=[new URL('./',self.registration.scope).href,new URL('index.html',self.registration.scope).href,new URL('manifest.webmanifest',self.registration.scope).href,new URL('assets/nexora.svg',self.registration.scope).href];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
@@ -7,6 +7,14 @@ self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET')return;
  const requestUrl=new URL(event.request.url);
  if(requestUrl.origin!==location.origin)return;
+ const isDocument=event.request.mode==='navigate'||requestUrl.pathname.endsWith('/index.html');
+ if(isDocument){
+  event.respondWith(fetch(event.request).then(response=>{
+   if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy))}
+   return response;
+  }).catch(()=>caches.match(event.request).then(cached=>cached||caches.match(new URL('index.html',self.registration.scope).href))));
+  return;
+ }
  event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{
   if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy))}
   return response;
