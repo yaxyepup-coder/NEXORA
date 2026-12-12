@@ -413,7 +413,7 @@ const authModal=$('#authModal'),authForm=$('#authForm');
 function openAuth(mode='signup'){authMode=mode;authModal.classList.add('open');authModal.setAttribute('aria-hidden','false');$('#authStatus').textContent='';$('#authForm').reset();renderAuthMode();setTimeout(()=>$('#authEmail').focus(),100)}
 function closeAuth(){authModal.classList.remove('open');authModal.setAttribute('aria-hidden','true')}
 function renderAuthMode(){const signup=authMode==='signup';$('#signupFields').style.display=signup?'block':'none';$('#authName').required=signup;$('#authUsername').required=signup;$('#authPassword').autocomplete=signup?'new-password':'current-password';$('#authSubmit').textContent=signup?'Create account':'Sign in';$('#authSwitch').textContent=signup?'Already have an account? Sign in':"New to NEXORA? Create an account"}
-$('#authLaunch').onclick=()=>currentUser?supabaseClient.auth.signOut().then(({error})=>{if(error){toast(error.message);return}toast('Signed out.')}):openAuth('signup');
+$('#authLaunch').onclick=async()=>{if(!currentUser){openAuth('signup');return}const {error}=await supabaseClient.auth.signOut();if(error){toast(error.message||'Could not sign out.');return}openAuth('signup');showAuthStatus('Signed out. Create another account or switch to an existing account.');};
 $('#authClose').onclick=closeAuth;
 $('#authSwitch').onclick=()=>{authMode=authMode==='signup'?'signin':'signup';$('#authStatus').textContent='';renderAuthMode()};
 authModal.addEventListener('click',e=>{if(e.target===authModal)closeAuth()});
@@ -478,7 +478,7 @@ authForm.addEventListener('submit',async e=>{
 });
 supabaseClient.auth.onAuthStateChange((event,session)=>{
   currentUser=session?.user||null;
-  $('#authLaunch').textContent=currentUser?'Sign out':'Sign in';
+  $('#authLaunch').textContent=currentUser?'Switch account':'Sign in / Create account';
   if(currentUser&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'))setTimeout(()=>syncProfile(currentUser).then(async()=>{await loadConversations();await loadNotifications();connectNotificationsRealtime();await loadAiReviews()}).catch(e=>toast('Profile setup: '+e.message)),0);
   if(!currentUser){if(notificationsChannel){supabaseClient.removeChannel(notificationsChannel);notificationsChannel=null}updateNotificationBadges(0);all('.mini-profile b').forEach(x=>x.textContent='Your profile');all('.mini-profile small').forEach(x=>x.textContent='Welcome to NEXORA')}
 });
@@ -1319,5 +1319,15 @@ window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installBu
 installButton.addEventListener('click',async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(choice?.outcome==='accepted')toast('NEXORA is installing');return}if(/iphone|ipad|ipod/i.test(navigator.userAgent)){toast('To install: tap Share, then Add to Home Screen');return}toast('Open your browser menu and choose Install app or Add to Home screen')});
 
 updateNexoraGreeting();setInterval(updateNexoraGreeting,60000);
-if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator && location.protocol.startsWith('http')){
+ const SW_RELOAD_KEY='nexora-sw-update-reload';
+ try{if(sessionStorage.getItem(SW_RELOAD_KEY)==='1')sessionStorage.removeItem(SW_RELOAD_KEY)}catch{}
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  try{if(sessionStorage.getItem(SW_RELOAD_KEY)==='1')return;sessionStorage.setItem(SW_RELOAD_KEY,'1')}catch{}
+  location.reload();
+ });
+ window.addEventListener('load',async()=>{
+  try{const registration=await navigator.serviceWorker.register('./sw.js');await registration.update()}catch(error){console.warn('NEXORA update check failed',error)}
+ });
+}
 </script></body></html>
