@@ -18,7 +18,7 @@
 .person-result{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--white);border:1px solid var(--line);border-radius:14px;min-width:0}
 .person-result .avatar{flex:none;overflow:hidden}.person-result .avatar img{width:100%;height:100%;object-fit:cover}
 .person-result .person-info{min-width:0;flex:1}.person-result b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.person-result small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
-.person-result button{border:0;background:#e5f5eb;color:#087b52;padding:8px 11px;border-radius:10px;font-weight:800;font-size:11px;flex:none}
+.person-actions{display:flex;align-items:center;gap:6px;flex:none}.person-result .person-actions button{border:0;background:#e5f5eb;color:#087b52;padding:8px 10px;border-radius:10px;font-weight:800;font-size:11px;flex:none}.person-result .person-actions .follow-member.following{background:#0b9b68;color:#fff}
 .search-hint,.dm-hint{font-size:12px;color:var(--muted);padding:12px}
 .dm-secure-label{font-size:10px;color:var(--green);font-weight:800;letter-spacing:.8px}
 .dm-layout{display:grid;grid-template-columns:minmax(190px, .75fr) minmax(0,1.5fr);gap:14px;min-height:510px}
@@ -44,7 +44,7 @@ body.dark-mode .trend{border-color:#263b30}body.dark-mode .trend b,body.dark-mod
 body.dark-mode .mobile-nav{background:#0d1c14ed;border-color:#263b30}body.dark-mode .mobile-nav button{color:#9aafa3}
 body.dark-mode .comment-row,body.dark-mode .dm-bubble{background:#1a3024;color:#e8f2eb}body.dark-mode .dm-bubble.mine{background:#0b9b68;color:#fff}
 body.dark-mode .dm-conversation:hover,body.dark-mode .dm-conversation.active{background:#183d2c;border-color:#2e5b43}
-body.dark-mode .person-result button{background:#183d2c;color:#a9f0c6}
+body.dark-mode .person-result .person-actions button{background:#183d2c;color:#a9f0c6}body.dark-mode .person-result .person-actions .follow-member.following{background:#0b9b68;color:#fff}
 body.dark-mode .auth-sub,body.dark-mode .auth-form label{color:#a9bcb0}
 body.dark-mode .cancel{background:#23382d;color:#d5e4da}
 @media(max-width:700px){.dm-layout{grid-template-columns:1fr;min-height:0}.dm-sidebar{max-height:310px;overflow:auto}.dm-thread{min-height:420px}.dm-messages{max-height:300px}.dm-secure-label{font-size:8px}.person-result{padding:9px}.person-result button{padding:8px}}
@@ -455,13 +455,24 @@ async function searchNexoraPeople(term,target){
  const people=[...(byUser.data||[]),...(byName.data||[])].filter((p,i,a)=>p.id!==currentUser?.id&&a.findIndex(x=>x.id===p.id)===i).slice(0,20);
  if(!people.length){box.innerHTML='<div class="search-hint">No members found. Check the spelling or try their username.</div>';return}
  people.forEach(p=>window.nexoraPeople.set(p.id,p));
- box.innerHTML=people.map(p=>'<div class="person-result"><div class="avatar">'+(p.avatar_url?'<img src="'+escapeHTML(p.avatar_url)+'" alt="">':avatarLetter(p.display_name||p.username))+'</div><div class="person-info"><b>'+escapeHTML(p.display_name||p.username||'NEXORA member')+'</b><small>@'+escapeHTML(p.username||'member')+'</small></div><button type="button" data-message-user="'+p.id+'">Message</button></div>').join('');
+ let following=new Set();
+ if(currentUser){const {data:follows,error:followError}=await supabaseClient.from('follows').select('following_id').eq('follower_id',currentUser.id);if(!followError)following=new Set((follows||[]).map(x=>x.following_id))}
+ box.innerHTML=people.map(p=>{const isFollowing=following.has(p.id);return '<div class="person-result"><div class="avatar">'+(p.avatar_url?'<img src="'+escapeHTML(p.avatar_url)+'" alt="">':avatarLetter(p.display_name||p.username))+'</div><div class="person-info"><b>'+escapeHTML(p.display_name||p.username||'NEXORA member')+'</b><small>@'+escapeHTML(p.username||'member')+'</small></div><div class="person-actions"><button type="button" class="follow-member '+(isFollowing?'following':'')+'" data-follow-user="'+p.id+'" data-following="'+(isFollowing?'true':'false')+'">'+(isFollowing?'Following':'Follow')+'</button><button type="button" data-message-user="'+p.id+'">Message</button></div></div>'}).join('');
 }
 let exploreSearchTimer=null,dmSearchTimer=null;
 $('#exploreSearch').addEventListener('input',e=>{clearTimeout(exploreSearchTimer);exploreSearchTimer=setTimeout(()=>searchNexoraPeople(e.target.value,'#peopleSearchResults'),280)});
 $('#dmPeopleSearch').addEventListener('input',e=>{clearTimeout(dmSearchTimer);dmSearchTimer=setTimeout(()=>searchNexoraPeople(e.target.value,'#dmPeopleResults'),280)});
-$('#peopleSearchResults').addEventListener('click',e=>{const b=e.target.closest('[data-message-user]');if(b)openDirectMessage(window.nexoraPeople.get(b.dataset.messageUser))});
-$('#dmPeopleResults').addEventListener('click',e=>{const b=e.target.closest('[data-message-user]');if(b)openDirectMessage(window.nexoraPeople.get(b.dataset.messageUser))});
+async function toggleMemberFollow(button){
+ if(!currentUser){openAuth('signin');toast('Sign in to follow members');return}
+ const targetId=button.dataset.followUser,wasFollowing=button.dataset.following==='true';button.disabled=true;
+ const result=wasFollowing?await supabaseClient.from('follows').delete().eq('follower_id',currentUser.id).eq('following_id',targetId):await supabaseClient.from('follows').insert({follower_id:currentUser.id,following_id:targetId});
+ button.disabled=false;
+ if(result.error){toast('Follow could not be updated: '+result.error.message);return}
+ button.dataset.following=wasFollowing?'false':'true';button.textContent=wasFollowing?'Follow':'Following';button.classList.toggle('following',!wasFollowing);
+}
+function handleMemberSearchClick(e){const follow=e.target.closest('[data-follow-user]');if(follow){toggleMemberFollow(follow);return}const message=e.target.closest('[data-message-user]');if(message)openDirectMessage(window.nexoraPeople.get(message.dataset.messageUser))}
+$('#peopleSearchResults').addEventListener('click',handleMemberSearchClick);
+$('#dmPeopleResults').addEventListener('click',handleMemberSearchClick);
 let selectedDmPeer=null;
 async function loadConversations(){
  const box=$('#dmConversationList');if(!box||!currentUser)return;
