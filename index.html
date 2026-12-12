@@ -198,6 +198,9 @@ body.video-mode{background:#050807;color:#fff}
 .live-lobby-actions #liveTitle{width:min(230px,45vw);min-width:140px;border:1px solid #ffffff28;border-radius:999px;background:#171717;color:#fff;padding:10px 13px;font-size:11px;outline:none}
 .video-mode .mobile-nav{display:flex;position:fixed;z-index:30;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom));padding:6px 8px env(safe-area-inset-bottom);justify-content:space-around;align-items:center;background:#090909;border:0;border-top:1px solid #ffffff18;border-radius:0}
 @media(min-width:701px){.video-mode .mobile-nav{left:50%;right:auto;width:min(520px,100%);transform:translateX(-50%);border-left:1px solid #ffffff18;border-right:1px solid #ffffff18}}
+
+.video-mode .video-upload-fab{display:none!important}
+.live-lobby-actions #liveTitle{width:min(230px,45vw);min-width:140px;border:1px solid #ffffff28;border-radius:999px;background:#171717;color:#fff;padding:10px 13px;font-size:11px;outline:none}
 </style>
 </head>
 <body><div class="ambient"></div><div class="intro"><div><div class="intro-mark">NEX<span>O</span>RA</div><div class="intro-line"></div></div></div>
@@ -643,14 +646,14 @@ async function startLive(){
   if(error)throw error;
   liveSessionId=row.id;liveSelectedSession=row;liveRole='host';liveClientId=newLiveClientId();livePeers=new Map();
   liveChannel=supabaseClient.channel('nexora-live-'+liveSessionId,{config:{private:true,broadcast:{self:false},presence:{key:liveClientId}}});
-  liveChannel.on('broadcast',{event:'join'},async msg=>{const p=msg.payload||{};if(p.hostId===currentUser.id&&p.peerId&&p.peerId!==liveClientId){try{await createHostPeer(p.peerId)}catch(e){console.warn('Live offer failed',e)}}});
-  liveChannel.on('broadcast',{event:'answer'},async msg=>{const p=msg.payload||{};if(p.to!==liveClientId)return;const pc=livePeers.get(p.from);if(!pc)return;try{await pc.setRemoteDescription(p.description);for(const candidate of livePendingCandidates.splice(0))await pc.addIceCandidate(candidate)}catch(e){console.warn('Live answer failed',e)}});
+  liveChannel.on('broadcast',{event:'join'},async msg=>{const p=msg.payload||{};if(p.hostId===currentUser.id&&p.peerId&&p.peerId!==liveClientId){if(livePeers.size>=4){liveSend('busy',{to:p.peerId});return}try{await createHostPeer(p.peerId)}catch(e){console.warn('Live offer failed',e)}}});
+  liveChannel.on('broadcast',{event:'answer'},async msg=>{const p=msg.payload||{};if(p.to!==liveClientId)return;const pc=livePeers.get(p.from);if(!pc)return;try{await pc.setRemoteDescription(p.description);const queue=liveCandidateQueues.get(p.from)||[];liveCandidateQueues.delete(p.from);for(const candidate of queue)await pc.addIceCandidate(candidate)}catch(e){console.warn('Live answer failed',e)}});
   liveChannel.on('broadcast',{event:'ice'},async msg=>{const p=msg.payload||{};if(p.to!==liveClientId||!p.candidate)return;const pc=livePeers.get(p.from);if(!pc)return;try{if(pc.remoteDescription)await pc.addIceCandidate(p.candidate);else{if(!liveCandidateQueues.has(p.from))liveCandidateQueues.set(p.from,[]);liveCandidateQueues.get(p.from).push(p.candidate)}}catch(e){console.warn('Host ICE candidate failed',e)}});
   liveChannel.on('broadcast',{event:'leave'},msg=>{const p=msg.payload||{};const pc=livePeers.get(p.peerId);if(pc){pc.close();livePeers.delete(p.peerId)}});
   liveChannel.on('presence',{event:'sync'},updateLiveViewerCount);
   await new Promise((resolve,reject)=>{liveChannel.subscribe(status=>{if(status==='SUBSCRIBED')resolve();else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')reject(new Error('Live signaling could not connect. Check your internet and try again.'))})});
   await liveChannel.track({role:'host',user_id:currentUser.id});
-  liveHeartbeatTimer=setInterval(()=>{if(liveRole==='host'&&liveSessionId)supabaseClient.from('live_sessions').update({created_at:new Date().toISOString()}).eq('id',liveSessionId).eq('host_id',currentUser.id)},60000);
+  liveHeartbeatTimer=setInterval(()=>{if(liveRole==='host'&&liveSessionId)supabaseClient.from('live_sessions').update({last_heartbeat_at:new Date().toISOString()}).eq('id',liveSessionId).eq('host_id',currentUser.id)},60000);
   $('#liveLocalVideo').srcObject=liveStream;$('#liveVideoWrap').classList.add('local-host');
   showLiveModal(title,'host');setLiveStatus('You are live · keep this screen open');$('#liveWaiting').style.display='none';updateLiveViewerCount();
   await loadLiveSessions();
@@ -670,6 +673,7 @@ async function joinLive(sessionId){
  if(row.host_id===currentUser.id){toast('You are already the host of this live.');return}
  liveSelectedSession=row;liveSessionId=row.id;liveRole='viewer';liveClientId=newLiveClientId();livePendingCandidates=[];liveHostClientId=null;
  liveChannel=supabaseClient.channel('nexora-live-'+liveSessionId,{config:{private:true,broadcast:{self:false},presence:{key:liveClientId}}});
+ liveChannel.on('broadcast',{event:'busy'},msg=>{const p=msg.payload||{};if(p.to===liveClientId){$('#liveWaiting').textContent='This live has reached its viewer limit. Try again later.';setLiveStatus('Live is full')}});
  liveChannel.on('broadcast',{event:'offer'},async msg=>{
   const p=msg.payload||{};if(p.to!==liveClientId)return;liveHostClientId=p.from;
   try{
@@ -715,7 +719,7 @@ async function reportLive(){
 async function loadLiveSessions(){
  const el=$('#liveSessionList');if(!el)return;
  el.innerHTML='<div class="live-empty">Finding live creators…</div>';
- const {data:rows,error}=await supabaseClient.from('live_sessions').select('id,host_id,title,created_at').eq('status','live').order('created_at',{ascending:false}).limit(40);
+ const {data:rows,error}=await supabaseClient.from('live_sessions').select('id,host_id,title,created_at,last_heartbeat_at').eq('status','live').gt('last_heartbeat_at',new Date(Date.now()-180000).toISOString()).order('created_at',{ascending:false}).limit(40);
  if(error){el.innerHTML='<div class="live-empty">Live sessions could not load: '+escapeHTML(error.message)+'</div>';return}
  if(!rows?.length){el.innerHTML='<div class="live-empty">No one is live right now. Start the first NEXORA live.</div>';return}
  const ids=[...new Set(rows.map(x=>x.host_id))];
