@@ -280,6 +280,32 @@ body.video-mode{background:#050807;color:#fff}
 .live-gift-galaxy .live-gift-backdrop,.live-gift-universe .live-gift-backdrop{background:radial-gradient(ellipse at center,#25216beF,#090b25f5 58%,#02030af8)}
 .live-gift-rocket .live-gift-rays{background:repeating-conic-gradient(#ffb45a24 0deg 4deg,transparent 4deg 15deg)}
 
+
+/* NEXORA Universe: original full-screen cosmic LIVE gift sequence */
+.live-gift-universe-show{animation-duration:24s}
+.live-gift-universe-show .live-gift-backdrop{background:radial-gradient(ellipse at 50% 48%,#6336b9 0%,#21104e 34%,#08051d 72%,#01020a 100%);animation-duration:24s}
+.live-gift-universe-show .live-gift-halo{width:min(96vw,680px);border:3px solid #c6a7ff;box-shadow:0 0 45px #9b5cff,0 0 110px #6538d8,inset 0 0 90px #a88aff88;animation-duration:24s}
+.live-gift-universe-show .live-gift-rays{background:repeating-conic-gradient(from 0deg,#d9c4ff24 0deg 2deg,transparent 2deg 9deg);animation-duration:18s}
+.live-gift-universe-show .live-gift-hero{display:none}
+.live-gift-universe-show .live-gift-title{font-size:clamp(26px,8vw,48px);letter-spacing:3px;text-shadow:0 0 14px #b88cff,0 0 36px #7846ff,0 4px 18px #000;animation:universeTitle 24s ease both}
+.live-gift-universe-show .live-gift-sender{border-color:#c5a6ff;background:#120a30dd;box-shadow:0 0 22px #8d59ff88}
+.live-gift-universe-show .live-gift-brand{color:#d9c4ff}
+.live-gift-universe-show .live-gift-trail i{color:#e4d5ff;text-shadow:0 0 18px #a879ff;animation-duration:8s}
+.live-universe-scene{position:absolute;inset:0;display:grid;place-items:center;perspective:900px}
+.live-universe-nebula{position:absolute;width:130vw;height:90vh;background:radial-gradient(ellipse at 40% 45%,#b44cff55,transparent 34%),radial-gradient(ellipse at 65% 55%,#287dff55,transparent 38%);filter:blur(24px);animation:universeNebula 12s ease-in-out infinite alternate}
+.live-universe-planet{position:absolute;width:min(48vw,270px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff1d4 0%,#d3a4ff 9%,#7547c6 32%,#27215f 62%,#080b2c 78%);box-shadow:inset -28px -20px 48px #03051d,0 0 48px #a875ff,0 0 130px #7646ff99;animation:universePlanet 24s cubic-bezier(.2,.7,.2,1) both}
+.live-universe-orbit{position:absolute;width:min(88vw,540px);height:min(28vw,170px);border:3px solid #e5d5ffcc;border-radius:50%;box-shadow:0 0 18px #b68aff, inset 0 0 18px #b68aff;transform:rotate(-22deg) rotateX(66deg);animation:universeOrbit 24s ease both}
+.live-universe-orbit.orbit-b{width:min(105vw,650px);height:min(42vw,245px);border-color:#75c9ffbb;transform:rotate(24deg) rotateX(70deg);animation-delay:.3s}
+.live-universe-moon{position:absolute;width:clamp(18px,5vw,38px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#9fdcff 35%,#4354a6 75%);box-shadow:0 0 30px #75caff;animation:universeMoon 12s linear infinite}
+.live-universe-comet{position:absolute;width:42vw;height:3px;top:25%;left:-55%;background:linear-gradient(90deg,transparent,#fff,#9bdcff,transparent);box-shadow:0 0 18px #8bdcff;transform:rotate(-28deg);animation:universeComet 4.5s 1.2s ease-in-out both}
+@keyframes universePlanet{0%{transform:scale(.02) rotate(-100deg);opacity:0}18%{transform:scale(1.08) rotate(0);opacity:1}72%{transform:scale(1) rotate(24deg);opacity:1}100%{transform:scale(1.65) rotate(60deg);opacity:0}}
+@keyframes universeOrbit{0%{transform:scale(.05) rotate(-22deg) rotateX(66deg);opacity:0}22%,72%{opacity:1}100%{transform:scale(1.8) rotate(28deg) rotateX(66deg);opacity:0}}
+@keyframes universeMoon{from{transform:rotate(0) translateX(min(38vw,220px)) rotate(0)}to{transform:rotate(360deg) translateX(min(38vw,220px)) rotate(-360deg)}}
+@keyframes universeComet{0%{left:-55%;opacity:0}25%,70%{opacity:1}100%{left:115%;opacity:0}}
+@keyframes universeNebula{from{transform:scale(.8) rotate(-8deg);opacity:.5}to{transform:scale(1.2) rotate(8deg);opacity:1}}
+@keyframes universeTitle{0%,20%{opacity:0;transform:translateY(25px) scale(.7)}34%,78%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-25px) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.live-gift-universe-show *{animation-duration:1ms!important;animation-iteration-count:1!important}}
+
 </style>
 </head>
 <body><div class="ambient"></div><div class="intro"><div><div class="intro-mark">NEX<span>O</span>RA</div><div class="intro-line"></div></div></div>
@@ -710,18 +736,30 @@ function sendLiveGift(){openLiveGiftPicker()}
 function playLiveGiftAnimation(code,sender){
  const gift=NEXORA_GIFTS.find(g=>g.code===code);if(!gift)return;
  const layer=$('#liveHeartLayer');if(!layer)return;
- const stage=document.createElement('div');stage.className='live-gift-cinematic live-gift-'+gift.style;
+ const isUniverse=gift.style==='universe';
+ const duration=isUniverse?24000:20000;
+ const stage=document.createElement('div');stage.className='live-gift-cinematic live-gift-'+gift.style+(isUniverse?' live-gift-universe-show':'');
  const backdrop=document.createElement('div');backdrop.className='live-gift-backdrop';
  const halo=document.createElement('div');halo.className='live-gift-halo';
  const rays=document.createElement('div');rays.className='live-gift-rays';
- const emoji=document.createElement('div');emoji.className='live-gift-hero';emoji.textContent=gift.emoji;
- const title=document.createElement('b');title.className='live-gift-title';title.textContent=gift.name;
- const from=document.createElement('div');from.className='live-gift-sender';from.textContent=(sender||'Viewer')+' sent a gift';
- const label=document.createElement('small');label.className='live-gift-brand';label.textContent='NEXORA LIVE GIFT';
  const trail=document.createElement('div');trail.className='live-gift-trail';
- for(let i=0;i<34;i++){const spark=document.createElement('i');spark.textContent=['✦','✧','✺','✨','★'][i%5];spark.style.setProperty('--gift-angle',(i*10.58)+'deg');spark.style.setProperty('--gift-delay',(i*45)+'ms');trail.appendChild(spark)}
+ for(let i=0;i<(isUniverse?64:34);i++){const spark=document.createElement('i');spark.textContent=['✦','✧','✺','✨','★','☄'][i%6];spark.style.setProperty('--gift-angle',(i*10.58)+'deg');spark.style.setProperty('--gift-delay',(i*(isUniverse?65:45))+'ms');trail.appendChild(spark)}
+ if(isUniverse){
+  const scene=document.createElement('div');scene.className='live-universe-scene';
+  const nebula=document.createElement('div');nebula.className='live-universe-nebula';
+  const orbitA=document.createElement('div');orbitA.className='live-universe-orbit orbit-a';
+  const orbitB=document.createElement('div');orbitB.className='live-universe-orbit orbit-b';
+  const planet=document.createElement('div');planet.className='live-universe-planet';
+  const moon=document.createElement('div');moon.className='live-universe-moon';
+  const comet=document.createElement('div');comet.className='live-universe-comet';
+  scene.append(nebula,orbitA,orbitB,planet,moon,comet);stage.append(scene);
+ }
+ const emoji=document.createElement('div');emoji.className='live-gift-hero';emoji.textContent=gift.emoji;
+ const title=document.createElement('b');title.className='live-gift-title';title.textContent=isUniverse?'THE NEXORA UNIVERSE':gift.name;
+ const from=document.createElement('div');from.className='live-gift-sender';from.textContent=(sender||'Viewer')+' sent a gift';
+ const label=document.createElement('small');label.className='live-gift-brand';label.textContent=isUniverse?'A GALAXY-WIDE LIVE MOMENT':'NEXORA LIVE GIFT';
  stage.append(backdrop,halo,rays,trail,emoji,title,from,label);layer.appendChild(stage);
- setTimeout(()=>stage.remove(),20050);
+ setTimeout(()=>stage.remove(),duration+100);
 }
 async function shareCurrentLive(){if(!liveSessionId)return;const url=location.href.split('#')[0];const data={title:'NEXORA LIVE',text:'Join this creator on NEXORA LIVE. Open Videos → LIVE to watch.',url};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast('NEXORA link copied. Open Videos → LIVE to find the stream.')}else toast('Open Videos → LIVE to find this stream.')}catch(e){if(e?.name!=='AbortError')toast('Could not share this live right now.')}}
 async function loadLiveHostProfile(hostId){if(!hostId)return;const {data:p}=await supabaseClient.from('profiles').select('id,username,display_name,avatar_url').eq('id',hostId).maybeSingle();liveHostProfile=p||null;const name=p?.display_name||p?.username||'NEXORA creator';$('#liveCreatorLabel').textContent=name;$('#liveHostAvatar').textContent=(name[0]||'N').toUpperCase();if(p?.avatar_url)$('#liveHostAvatar').innerHTML='<img src="'+escapeHTML(p.avatar_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';const follow=$('#liveFollowButton');follow.dataset.hostId=hostId;follow.hidden=liveRole!=='viewer'||hostId===currentUser?.id;if(follow.hidden||!currentUser)return;const {data}=await supabaseClient.from('follows').select('following_id').eq('follower_id',currentUser.id).eq('following_id',hostId).maybeSingle();follow.dataset.following=data?'true':'false';follow.textContent=data?'Following':'＋ Follow'}
