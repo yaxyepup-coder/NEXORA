@@ -668,7 +668,7 @@ async function startLive(){
 async function joinLive(sessionId){
  if(!currentUser){openAuth('signin');toast('Sign in to watch live.');return}
  if(liveChannel){toast('Close your current live session first.');return}
- const {data:row,error}=await supabaseClient.from('live_sessions').select('id,host_id,title,status').eq('id',sessionId).eq('status','live').maybeSingle();
+ const {data:row,error}=await supabaseClient.from('live_sessions').select('id,host_id,title,status').eq('id',sessionId).eq('status','live').gt('last_heartbeat_at',new Date(Date.now()-180000).toISOString()).maybeSingle();
  if(error||!row){toast('This live has ended or is unavailable.');await loadLiveSessions();return}
  if(row.host_id===currentUser.id){toast('You are already the host of this live.');return}
  liveSelectedSession=row;liveSessionId=row.id;liveRole='viewer';liveClientId=newLiveClientId();livePendingCandidates=[];liveHostClientId=null;
