@@ -1034,7 +1034,7 @@ const NEXORA_GIFTS=[
  {code:'phoenix',name:'Phoenix Rise',coins:2500,emoji:'🔥',style:'phoenix',tag:'Mythic'},
  {code:'nexora',name:'NEXORA Universe',coins:5000,emoji:'🌍',style:'universe',tag:'Ultimate'}
 ];
-let activeGiftVideoId=null,coinWallet={balance:500,unlimited:false},giftChannels=[];
+let activeGiftVideoId=null,coinWallet={balance:500,unlimited:false},giftChannels=[],giftChannelMap=new Map();
 function formatNexoraCoins(){return coinWallet.unlimited?'∞':Number(coinWallet.balance||0).toLocaleString()}
 async function refreshCoinWallet(){
  if(!currentUser){coinWallet={balance:0,unlimited:false};renderCoinWallet();return}
@@ -1065,8 +1065,8 @@ $('#giftGrid').addEventListener('click',async e=>{
  coinWallet={balance:data?.balance??coinWallet.balance,unlimited:!!data?.unlimited};renderCoinWallet();
  const videoId=activeGiftVideoId;$('#videoGiftModal').classList.remove('open');
  animateNexoraGift(videoId,gift.code);
- const channel=supabaseClient.channel('nexora-gifts-'+videoId);
- channel.send({type:'broadcast',event:'gift',payload:{code:gift.code,sender:currentUser.id}}).catch(()=>{});
+ const channel=giftChannelMap.get(videoId);
+ if(channel)channel.send({type:'broadcast',event:'gift',payload:{code:gift.code,sender:currentUser.id}}).catch(()=>{});
  toast(gift.name+' sent! ✨');
  const card=document.querySelector('[data-video-id="'+CSS.escape(videoId)+'"] [data-video-gift] span:last-child');
  if(card)card.textContent=String(Number(card.textContent||0)+1);
