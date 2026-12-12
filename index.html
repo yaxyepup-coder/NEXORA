@@ -231,7 +231,7 @@ body.video-mode{background:#050807;color:#fff}
 .live-stage-bottom span:first-child{display:none}.live-stage-bottom span:nth-child(2){display:none;}
 .live-stage-bottom button{border:1px solid #ffffff35;background:#252525e8;border-radius:999px;padding:11px 13px;font-size:11px;white-space:nowrap;}
 .live-stage-bottom .live-stop-button{margin-left:auto;background:#ff315c;border-color:#ff315c;padding:12px 17px;}
-.live-stage-spacer{flex:1;}
+ .live-stage-spacer{flex:1;}.live-stage-bottom button.live-control-off{background:#4a1822;border-color:#ff5270;color:#ffb4c0;}
 @media(min-width:701px){.live-stage{width:min(100%,520px);height:min(94svh,920px);border:1px solid #ffffff28;border-radius:18px;overflow:hidden}.live-modal-wrap{background:#000d;backdrop-filter:blur(8px);padding:12px}.live-stage-top{border-radius:18px 18px 0 0}.live-stage-bottom{border-radius:0 0 18px 18px}}
 </style>
 </head>
@@ -651,7 +651,7 @@ $('#aiReviewList')?.addEventListener('click',async e=>{
 let liveChannel=null,liveStream=null,liveSessionId=null,liveRole=null,liveClientId=null,liveHostClientId=null,livePeers=new Map(),livePeer=null,livePendingCandidates=[],liveCandidateQueues=new Map(),liveSelectedSession=null,liveHeartbeatTimer=null;
 function newLiveClientId(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():'lc-'+Date.now()+'-'+Math.random().toString(36).slice(2)}
 function setLiveStatus(message){const el=$('#liveStageStatus');if(el)el.textContent=message}
-function showLiveModal(title,role){$('#liveStageTitle').textContent=title||'NEXORA LIVE';$('#liveModal').classList.add('open');$('#liveModal').setAttribute('aria-hidden','false');$('#liveStop').style.display=role==='host'?'inline-flex':'none';$('#liveReport').style.display=role==='viewer'?'inline-flex':'none';$('#liveWaiting').textContent=role==='host'?'You are live. Invite people to watch.':'Connecting to the live stream…';$('#liveWaiting').style.display='block';}
+function showLiveModal(title,role){$('#liveStageTitle').textContent=title||'NEXORA LIVE';$('#liveCaptionTitle').textContent=title||'Live on NEXORA';$('#liveCreatorLabel').textContent=role==='host'?'You are live':'NEXORA creator';$('#liveModal').classList.add('open');$('#liveModal').setAttribute('aria-hidden','false');$('#liveStop').style.display=role==='host'?'inline-flex':'none';$('#liveMicToggle').style.display=role==='host'?'inline-flex':'none';$('#liveCameraToggle').style.display=role==='host'?'inline-flex':'none';$('#liveReport').style.display=role==='viewer'?'inline-flex':'none';$('#liveWaiting').textContent=role==='host'?'You are live. Invite people to watch.':'Connecting to the live stream…';$('#liveWaiting').style.display='block';}
 function hideLiveModal(){const el=$('#liveModal');el.classList.remove('open');el.setAttribute('aria-hidden','true')}
 function liveSend(event,payload){if(liveChannel)liveChannel.send({type:'broadcast',event,payload})}
 function updateLiveViewerCount(){if(!liveChannel)return;const state=liveChannel.presenceState();let count=0;Object.values(state).forEach(rows=>(rows||[]).forEach(row=>{if(row.role==='viewer')count++}));$('#liveViewerCount').textContent=count+' watching'}
@@ -763,6 +763,8 @@ $('#startLiveButton').addEventListener('click',startLive);
 $('#liveRefresh').addEventListener('click',loadLiveSessions);
 $('#liveSessionList').addEventListener('click',e=>{const b=e.target.closest('[data-watch-live]');if(b)joinLive(b.dataset.watchLive)});
 $('#liveStop').addEventListener('click',leaveLive);
+$('#liveMicToggle').addEventListener('click',()=>{const track=liveStream?.getAudioTracks()[0];if(!track)return;track.enabled=!track.enabled;$('#liveMicToggle').textContent=track.enabled?'🎙 Mic on':'🔇 Mic off';$('#liveMicToggle').classList.toggle('live-control-off',!track.enabled)});
+$('#liveCameraToggle').addEventListener('click',()=>{const track=liveStream?.getVideoTracks()[0];if(!track)return;track.enabled=!track.enabled;$('#liveCameraToggle').textContent=track.enabled?'▣ Camera on':'▣ Camera off';$('#liveCameraToggle').classList.toggle('live-control-off',!track.enabled)});
 $('#liveClose').addEventListener('click',()=>{if(liveRole==='host'){toast('End your live before closing.')}else leaveLive()});
 $('#liveReport').addEventListener('click',reportLive);
 $('#liveModal').addEventListener('click',e=>{if(e.target===$('#liveModal')&&liveRole==='viewer')leaveLive()});
