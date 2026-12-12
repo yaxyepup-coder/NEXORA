@@ -690,7 +690,18 @@ async function startLive(){
  const title=($('#liveTitle')?.value||'Live on NEXORA').trim().slice(0,90)||'Live on NEXORA';
  const button=$('#startLiveButton');button.disabled=true;button.textContent='Starting…';
  try{
-  liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280}},audio:true});
+  // Open the camera independently so a denied microphone permission cannot block video.
+  try{
+   liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:720},height:{ideal:1280}}});
+  }catch(cameraError){
+   if(cameraError?.name==='OverconstrainedError'||cameraError?.name==='NotFoundError'){
+    liveStream=await navigator.mediaDevices.getUserMedia({video:true});
+   }else throw cameraError;
+  }
+  try{
+   const audioOnly=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+   audioOnly.getAudioTracks().forEach(track=>liveStream.addTrack(track));
+  }catch(micError){console.warn('NEXORA LIVE microphone unavailable:',micError);liveMicUnavailable=true}
   const {data:endedRows,error:oldError}=await supabaseClient.from('live_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('host_id',currentUser.id).eq('status','live').select('id');
   if(oldError)throw oldError;
   const {data:row,error}=await supabaseClient.from('live_sessions').insert({host_id:currentUser.id,title,status:'live'}).select('id,host_id,title,created_at').single();
@@ -706,8 +717,12 @@ async function startLive(){
   await new Promise((resolve,reject)=>{liveChannel.subscribe(status=>{if(status==='SUBSCRIBED')resolve();else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')reject(new Error('Live signaling could not connect. Check your internet and try again.'))})});
   await liveChannel.track({role:'host',user_id:currentUser.id});
   liveHeartbeatTimer=setInterval(()=>{if(liveRole==='host'&&liveSessionId)supabaseClient.from('live_sessions').update({last_heartbeat_at:new Date().toISOString()}).eq('id',liveSessionId).eq('host_id',currentUser.id)},60000);
-  $('#liveLocalVideo').srcObject=liveStream;$('#liveVideoWrap').classList.add('local-host');
-  showLiveModal(title,'host');setLiveStatus('You are live · keep this screen open');$('#liveWaiting').style.display='none';updateLiveViewerCount();
+  const localVideo=$('#liveLocalVideo');localVideo.muted=true;localVideo.playsInline=true;localVideo.srcObject=liveStream;$('#liveVideoWrap').classList.add('local-host');
+  showLiveModal(title,'host');
+  try{await localVideo.play()}catch(playError){console.warn('Local camera preview play was blocked:',playError)}
+  const hasVideo=liveStream.getVideoTracks().some(track=>track.readyState==='live');
+  if(!hasVideo)throw new Error('Camera did not start. Check camera permission and try again.');
+  setLiveStatus(liveMicUnavailable?'Camera is live · microphone permission is off':'You are live · keep this screen open');$('#liveWaiting').style.display='none';updateLiveViewerCount();
   await loadLiveSessions();
  }catch(e){
   if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null}
@@ -715,7 +730,7 @@ async function startLive(){
   if(liveSessionId)await supabaseClient.from('live_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',liveSessionId);
   liveSessionId=null;liveRole=null;$('#liveVideoWrap').classList.remove('local-host');
   toast(e.message||'Could not start live.');console.error('Start live:',e);
- }finally{button.disabled=false;button.textContent='＋ Go LIVE'}
+ }finally{button.disabled=false;button.textContent='＋ Go LIVE';liveMicUnavailable=false}
 }
 async function joinLive(sessionId){
  if(!currentUser){openAuth('signin');toast('Sign in to watch live.');return}
