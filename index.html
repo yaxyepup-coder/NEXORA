@@ -256,6 +256,28 @@ body.video-mode{background:#050807;color:#fff}
 .gift-burst-rocket .gift-burst-emoji,.gift-burst-dragon .gift-burst-emoji,.gift-burst-phoenix .gift-burst-emoji,.gift-burst-universe .gift-burst-emoji{animation:giftEmojiPop .9s cubic-bezier(.15,1.5,.35,1) both, giftIconFloat 1.1s .9s ease-in-out infinite alternate}
 @media(max-width:520px){.gift-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gift-choice{min-height:112px}.video-top-ui{gap:7px}.coin-wallet-pill{padding:7px 9px;font-size:11px}}
 
+
+/* 20-second full-stage cinematic gifts for NEXORA LIVE */
+.live-gift-cinematic{position:absolute;z-index:12;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;isolation:isolate;animation:liveGiftCurtain 20s ease-in-out both}
+.live-gift-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at center,#211746d9 0%,#090b18eF 48%,#030308f5 100%);animation:liveGiftBackdrop 20s ease both}
+.live-gift-halo{position:absolute;width:min(82vw,520px);aspect-ratio:1;border-radius:50%;border:2px solid #ffe9a6;box-shadow:0 0 35px #ffdf6a, inset 0 0 65px #fff4;animation:liveGiftHalo 20s cubic-bezier(.15,.7,.2,1) both}
+.live-gift-rays{position:absolute;width:150vmax;height:150vmax;background:repeating-conic-gradient(from 0deg,#ffeaa51b 0deg 3deg,transparent 3deg 12deg);animation:liveGiftSpin 24s linear infinite}
+.live-gift-hero{z-index:2;font-size:clamp(110px,34vw,230px);line-height:1.1;filter:drop-shadow(0 0 30px #ffe89a);animation:liveGiftHero 20s cubic-bezier(.15,.8,.2,1) both}
+.live-gift-title{z-index:2;margin-top:12px;color:#fff;font-size:clamp(22px,7vw,40px);font-weight:1000;letter-spacing:2px;text-transform:uppercase;text-align:center;text-shadow:0 0 22px #ffdb6c,0 4px 16px #000}
+.live-gift-sender{z-index:2;margin-top:10px;padding:9px 17px;border:1px solid #fff8;border-radius:999px;background:#080814bb;color:#fff;font-size:13px;font-weight:800}
+.live-gift-brand{z-index:2;margin-top:16px;color:#ffeaa5;font-size:10px;letter-spacing:4px;font-weight:1000}
+.live-gift-trail{position:absolute;inset:0;display:grid;place-items:center;z-index:3}
+.live-gift-trail i{position:absolute;font-style:normal;color:#fff1a8;font-size:clamp(15px,4vw,26px);text-shadow:0 0 14px #ffde69;animation:liveGiftParticle 5.8s ease-in-out var(--gift-delay) infinite}
+@keyframes liveGiftCurtain{0%{opacity:0}3%,88%{opacity:1}100%{opacity:0}}
+@keyframes liveGiftBackdrop{0%{opacity:0}5%,82%{opacity:1}100%{opacity:0}}
+@keyframes liveGiftHalo{0%{transform:scale(.03) rotate(-90deg);opacity:0}9%{transform:scale(1.05) rotate(0);opacity:1}18%,78%{transform:scale(.94) rotate(35deg);opacity:.9}100%{transform:scale(2.4) rotate(110deg);opacity:0}}
+@keyframes liveGiftSpin{to{transform:rotate(360deg)}}
+@keyframes liveGiftHero{0%{transform:scale(.05) rotate(-30deg);opacity:0}9%{transform:scale(1.18) rotate(8deg);opacity:1}17%,76%{transform:scale(1) rotate(0);opacity:1}90%{transform:scale(1.5) rotate(12deg);opacity:.7}100%{transform:scale(2.3);opacity:0}}
+@keyframes liveGiftParticle{0%{transform:rotate(var(--gift-angle)) translateY(0) scale(.1);opacity:0}15%{opacity:1}60%{opacity:.9;transform:rotate(var(--gift-angle)) translateY(-38vh) scale(1.4)}100%{opacity:0;transform:rotate(var(--gift-angle)) translateY(-58vh) scale(.2)}}
+.live-gift-dragon .live-gift-backdrop,.live-gift-phoenix .live-gift-backdrop{background:radial-gradient(ellipse at center,#61210feF,#160711f5 55%,#030308f8)}
+.live-gift-galaxy .live-gift-backdrop,.live-gift-universe .live-gift-backdrop{background:radial-gradient(ellipse at center,#25216beF,#090b25f5 58%,#02030af8)}
+.live-gift-rocket .live-gift-rays{background:repeating-conic-gradient(#ffb45a24 0deg 4deg,transparent 4deg 15deg)}
+
 </style>
 </head>
 <body><div class="ambient"></div><div class="intro"><div><div class="intro-mark">NEX<span>O</span>RA</div><div class="intro-line"></div></div></div>
@@ -682,7 +704,23 @@ function renderLiveLike(){liveLikeCount++;$('#liveLikeCount').textContent=liveLi
 function sendLiveLike(){if(!liveChannel||!['host','viewer'].includes(liveRole))return;renderLiveLike();liveSend('like',{from:liveClientId,at:Date.now()})}
 function appendLiveChat(name,message){const list=$('#liveChatList');if(!list)return;const row=document.createElement('div');row.className='live-chat-line';const who=document.createElement('b');who.textContent=name||'Viewer';row.appendChild(who);row.appendChild(document.createTextNode(message));list.appendChild(row);while(list.children.length>12)list.firstElementChild.remove();list.scrollTop=list.scrollHeight}
 function sendLiveChat(message){const clean=String(message||'').trim().slice(0,180);if(!clean||!liveChannel||!['host','viewer'].includes(liveRole))return;const now=Date.now();if(now-liveLastChatAt<900){toast('Please wait a moment before commenting again.');return}liveLastChatAt=now;const name=liveRole==='host'?'Host':(currentUser?.user_metadata?.display_name||currentUser?.user_metadata?.username||'Viewer');appendLiveChat(name,clean);liveSend('chat',{name,message:clean,from:liveClientId,at:now})}
-function sendLiveGift(){if(!liveChannel||!['host','viewer'].includes(liveRole))return;const gift=['👏','🌹','⭐','🎉','💎'][liveGiftIndex++%5];const el=document.createElement('span');el.className='live-gift-float';el.textContent=gift;$('#liveHeartLayer').appendChild(el);setTimeout(()=>el.remove(),1700);liveSend('gift',{gift,from:liveClientId,at:Date.now()})}
+function sendLiveGift(){openLiveGiftPicker()}
+function playLiveGiftAnimation(code,sender){
+ const gift=NEXORA_GIFTS.find(g=>g.code===code);if(!gift)return;
+ const layer=$('#liveHeartLayer');if(!layer)return;
+ const stage=document.createElement('div');stage.className='live-gift-cinematic live-gift-'+gift.style;
+ const backdrop=document.createElement('div');backdrop.className='live-gift-backdrop';
+ const halo=document.createElement('div');halo.className='live-gift-halo';
+ const rays=document.createElement('div');rays.className='live-gift-rays';
+ const emoji=document.createElement('div');emoji.className='live-gift-hero';emoji.textContent=gift.emoji;
+ const title=document.createElement('b');title.className='live-gift-title';title.textContent=gift.name;
+ const from=document.createElement('div');from.className='live-gift-sender';from.textContent=(sender||'Viewer')+' sent a gift';
+ const label=document.createElement('small');label.className='live-gift-brand';label.textContent='NEXORA LIVE GIFT';
+ const trail=document.createElement('div');trail.className='live-gift-trail';
+ for(let i=0;i<34;i++){const spark=document.createElement('i');spark.textContent=['✦','✧','✺','✨','★'][i%5];spark.style.setProperty('--gift-angle',(i*10.58)+'deg');spark.style.setProperty('--gift-delay',(i*45)+'ms');trail.appendChild(spark)}
+ stage.append(backdrop,halo,rays,trail,emoji,title,from,label);layer.appendChild(stage);
+ setTimeout(()=>stage.remove(),20050);
+}
 async function shareCurrentLive(){if(!liveSessionId)return;const url=location.href.split('#')[0];const data={title:'NEXORA LIVE',text:'Join this creator on NEXORA LIVE. Open Videos → LIVE to watch.',url};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast('NEXORA link copied. Open Videos → LIVE to find the stream.')}else toast('Open Videos → LIVE to find this stream.')}catch(e){if(e?.name!=='AbortError')toast('Could not share this live right now.')}}
 async function loadLiveHostProfile(hostId){if(!hostId)return;const {data:p}=await supabaseClient.from('profiles').select('id,username,display_name,avatar_url').eq('id',hostId).maybeSingle();liveHostProfile=p||null;const name=p?.display_name||p?.username||'NEXORA creator';$('#liveCreatorLabel').textContent=name;$('#liveHostAvatar').textContent=(name[0]||'N').toUpperCase();if(p?.avatar_url)$('#liveHostAvatar').innerHTML='<img src="'+escapeHTML(p.avatar_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';const follow=$('#liveFollowButton');follow.dataset.hostId=hostId;follow.hidden=liveRole!=='viewer'||hostId===currentUser?.id;if(follow.hidden||!currentUser)return;const {data}=await supabaseClient.from('follows').select('following_id').eq('follower_id',currentUser.id).eq('following_id',hostId).maybeSingle();follow.dataset.following=data?'true':'false';follow.textContent=data?'Following':'＋ Follow'}
 
@@ -723,7 +761,7 @@ async function startLive(){
   if(error)throw error;
   liveSessionId=row.id;liveSelectedSession=row;liveRole='host';liveClientId=newLiveClientId();livePeers=new Map();
   liveChannel=supabaseClient.channel('nexora-live-'+liveSessionId,{config:{private:true,broadcast:{self:false},presence:{key:liveClientId}}});
-  liveChannel.on('broadcast',{event:'like'},()=>renderLiveLike());liveChannel.on('broadcast',{event:'chat'},msg=>{const p=msg.payload||{};if(p.from!==liveClientId)appendLiveChat(p.name,p.message)});liveChannel.on('broadcast',{event:'gift'},msg=>{const p=msg.payload||{};if(p.from===liveClientId||!p.gift)return;const el=document.createElement('span');el.className='live-gift-float';el.textContent=p.gift;$('#liveHeartLayer').appendChild(el);setTimeout(()=>el.remove(),1700)});
+  liveChannel.on('broadcast',{event:'like'},()=>renderLiveLike());liveChannel.on('broadcast',{event:'chat'},msg=>{const p=msg.payload||{};if(p.from!==liveClientId)appendLiveChat(p.name,p.message)});liveChannel.on('broadcast',{event:'gift'},msg=>{const p=msg.payload||{};if(p.from===liveClientId||!p.code)return;playLiveGiftAnimation(p.code,p.sender)});
   liveChannel.on('broadcast',{event:'join'},async msg=>{const p=msg.payload||{};if(p.hostId===currentUser.id&&p.peerId&&p.peerId!==liveClientId){if(livePeers.size>=4){liveSend('busy',{to:p.peerId});return}try{await createHostPeer(p.peerId)}catch(e){console.warn('Live offer failed',e)}}});
   liveChannel.on('broadcast',{event:'answer'},async msg=>{const p=msg.payload||{};if(p.to!==liveClientId)return;const pc=livePeers.get(p.from);if(!pc)return;try{await pc.setRemoteDescription(p.description);const queue=liveCandidateQueues.get(p.from)||[];liveCandidateQueues.delete(p.from);for(const candidate of queue)await pc.addIceCandidate(candidate)}catch(e){console.warn('Live answer failed',e)}});
   liveChannel.on('broadcast',{event:'ice'},async msg=>{const p=msg.payload||{};if(p.to!==liveClientId||!p.candidate)return;const pc=livePeers.get(p.from);if(!pc)return;try{if(pc.remoteDescription)await pc.addIceCandidate(p.candidate);else{if(!liveCandidateQueues.has(p.from))liveCandidateQueues.set(p.from,[]);liveCandidateQueues.get(p.from).push(p.candidate)}}catch(e){console.warn('Host ICE candidate failed',e)}});
@@ -757,6 +795,7 @@ async function joinLive(sessionId){
  liveSelectedSession=row;liveSessionId=row.id;liveRole='viewer';liveClientId=newLiveClientId();livePendingCandidates=[];liveHostClientId=null;
  liveChannel=supabaseClient.channel('nexora-live-'+liveSessionId,{config:{private:true,broadcast:{self:false},presence:{key:liveClientId}}});
  liveChannel.on('broadcast',{event:'like'},()=>renderLiveLike());
+ liveChannel.on('broadcast',{event:'gift'},msg=>{const p=msg.payload||{};if(p.from!==liveClientId&&p.code)playLiveGiftAnimation(p.code,p.sender)});
  liveChannel.on('broadcast',{event:'busy'},msg=>{const p=msg.payload||{};if(p.to===liveClientId){$('#liveWaiting').textContent='This live has reached its viewer limit. Try again later.';setLiveStatus('Live is full')}});
  liveChannel.on('broadcast',{event:'offer'},async msg=>{
   const p=msg.payload||{};if(p.to!==liveClientId)return;liveHostClientId=p.from;
@@ -1034,7 +1073,7 @@ const NEXORA_GIFTS=[
  {code:'phoenix',name:'Phoenix Rise',coins:2500,emoji:'🔥',style:'phoenix',tag:'Mythic'},
  {code:'nexora',name:'NEXORA Universe',coins:5000,emoji:'🌍',style:'universe',tag:'Ultimate'}
 ];
-let activeGiftVideoId=null,coinWallet={balance:500,unlimited:false},giftChannels=[],giftChannelMap=new Map();
+let activeGiftVideoId=null,activeGiftLiveId=null,coinWallet={balance:500,unlimited:false},giftChannels=[],giftChannelMap=new Map();
 function formatNexoraCoins(){return coinWallet.unlimited?'∞':Number(coinWallet.balance||0).toLocaleString()}
 async function refreshCoinWallet(){
  if(!currentUser){coinWallet={balance:0,unlimited:false};renderCoinWallet();return}
@@ -1048,28 +1087,44 @@ function renderCoinWallet(){
 }
 function openGiftPicker(videoId){
  if(!currentUser){openAuth('signin');toast('Sign in to send gifts.');return}
- activeGiftVideoId=videoId;
+ activeGiftLiveId=null;activeGiftVideoId=videoId;
  $('#giftGrid').innerHTML=NEXORA_GIFTS.map(g=>'<button type="button" class="gift-choice gift-'+g.style+'" data-gift-code="'+g.code+'"><span class="gift-choice-tag">'+g.tag+'</span><span class="gift-choice-emoji">'+g.emoji+'</span><b>'+g.name+'</b><small>🪙 '+g.coins.toLocaleString()+'</small></button>').join('');
  $('#giftWalletCaption').textContent='Pick a gift. Your animation will appear over the video.';
  $('#videoGiftModal').classList.add('open');refreshCoinWallet();
 }
 $('#giftModalClose').addEventListener('click',()=>$('#videoGiftModal').classList.remove('open'));
 $('#videoGiftModal').addEventListener('click',e=>{if(e.target.id==='videoGiftModal')e.currentTarget.classList.remove('open')});
+function openLiveGiftPicker(){
+ if(!currentUser){openAuth('signin');toast('Sign in to send LIVE gifts.');return}
+ if(!liveSessionId||!liveChannel||!['host','viewer'].includes(liveRole)){toast('Join a LIVE before sending gifts.');return}
+ activeGiftVideoId=null;activeGiftLiveId=liveSessionId;
+ $('#giftGrid').innerHTML=NEXORA_GIFTS.map(g=>'<button type="button" class="gift-choice gift-'+g.style+'" data-gift-code="'+g.code+'"><span class="gift-choice-tag">'+g.tag+'</span><span class="gift-choice-emoji">'+g.emoji+'</span><b>'+g.name+'</b><small>🪙 '+g.coins.toLocaleString()+'</small></button>').join('');
+ $('#giftWalletCaption').textContent='Send a LIVE gift. Everyone watching will see its 20-second animation.';
+ $('#videoGiftModal').classList.add('open');refreshCoinWallet();
+}
 $('#giftGrid').addEventListener('click',async e=>{
- const button=e.target.closest('[data-gift-code]');if(!button||!activeGiftVideoId)return;
+ const button=e.target.closest('[data-gift-code]');if(!button||(!activeGiftVideoId&&!activeGiftLiveId))return;
  const gift=NEXORA_GIFTS.find(g=>g.code===button.dataset.giftCode);if(!gift)return;
  button.disabled=true;button.classList.add('sending');
- const {data,error}=await supabaseClient.rpc('nexora_send_video_gift',{p_video_id:activeGiftVideoId,p_gift_code:gift.code});
+ const sendingLive=!!activeGiftLiveId,liveId=activeGiftLiveId,videoId=activeGiftVideoId;
+ const {data,error}=sendingLive?await supabaseClient.rpc('nexora_send_live_gift',{p_live_session_id:liveId,p_gift_code:gift.code}):await supabaseClient.rpc('nexora_send_video_gift',{p_video_id:videoId,p_gift_code:gift.code});
  button.disabled=false;button.classList.remove('sending');
  if(error){toast(error.message||'Gift could not be sent.');return}
  coinWallet={balance:data?.balance??coinWallet.balance,unlimited:!!data?.unlimited};renderCoinWallet();
- const videoId=activeGiftVideoId;$('#videoGiftModal').classList.remove('open');
- animateNexoraGift(videoId,gift.code);
- const channel=giftChannelMap.get(videoId);
- if(channel)channel.send({type:'broadcast',event:'gift',payload:{code:gift.code,sender:currentUser.id}}).catch(()=>{});
- toast(gift.name+' sent! ✨');
- const card=document.querySelector('[data-video-id="'+CSS.escape(videoId)+'"] [data-video-gift] span:last-child');
- if(card)card.textContent=String(Number(card.textContent||0)+1);
+ $('#videoGiftModal').classList.remove('open');
+ if(sendingLive){
+  const sender=currentUser?.user_metadata?.display_name||currentUser?.user_metadata?.username||'Viewer';
+  playLiveGiftAnimation(gift.code,sender);
+  liveSend('gift',{code:gift.code,sender,from:liveClientId,at:Date.now()});
+  toast(gift.name+' sent to LIVE! ✨');
+ }else{
+  animateNexoraGift(videoId,gift.code);
+  const channel=giftChannelMap.get(videoId);
+  if(channel)channel.send({type:'broadcast',event:'gift',payload:{code:gift.code,sender:currentUser.id}}).catch(()=>{});
+  toast(gift.name+' sent! ✨');
+  const card=document.querySelector('[data-video-id="'+CSS.escape(videoId)+'"] [data-video-gift] span:last-child');
+  if(card)card.textContent=String(Number(card.textContent||0)+1);
+ }
 });
 function animateNexoraGift(videoId,code){
  const gift=NEXORA_GIFTS.find(g=>g.code===code);if(!gift)return;
