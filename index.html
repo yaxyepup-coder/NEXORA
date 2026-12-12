@@ -564,6 +564,7 @@ async function loadAiEngagementSettings(isVerified){
  const {data,error}=await supabaseClient.from('ai_engagement_settings').select('enabled').eq('profile_id',currentUser.id).maybeSingle();
  if(error){hint.textContent='Could not load your AI engagement setting.';return}
  toggle.checked=!!data?.enabled;
+ if(toggle.checked)await runAiEngagement();
 }
 async function runAiEngagement(){
  const hint=$('#aiEngagementHint'),run=$('#runAiEngagement');if(!currentUser)return;
