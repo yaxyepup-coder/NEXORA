@@ -373,6 +373,24 @@ body.live-gift-picker-open #videoGiftModal .gift-close{background:#ffffff16!impo
 @keyframes universeMiniOrbit{from{transform:rotate(0) translateX(20px) rotate(0)}to{transform:rotate(360deg) translateX(20px) rotate(-360deg)}}
 @keyframes universeStars{from{opacity:.35;filter:brightness(.8)}to{opacity:1;filter:brightness(1.6)}}
 @media(max-width:520px){.live-gift-universe-show .live-universe-core{width:min(78vw,330px);top:62%}.live-gift-universe-show .live-universe-grand-ring{top:62%}}
+/* NEXORA full dark theme coverage */
+body.dark-mode,body.dark-mode main,body.dark-mode .app-shell,body.dark-mode .content,body.dark-mode .page{background-color:var(--paper);color:var(--ink)}
+body.dark-mode .leftbar,body.dark-mode .rightbar,body.dark-mode header,body.dark-mode .topbar,body.dark-mode .page-header{background:#0b1b13!important;color:var(--ink)!important;border-color:var(--line)!important}
+body.dark-mode .hero,body.dark-mode .section-head,body.dark-mode .profile-head,body.dark-mode .profile-help,body.dark-mode .footer-note{color:var(--ink)}
+body.dark-mode .widget,body.dark-mode .post,body.dark-mode .composer,body.dark-mode .mini-profile,body.dark-mode .creator-card,body.dark-mode .empty-state,body.dark-mode .notification-row,body.dark-mode .saved-row,body.dark-mode .studio-stat,body.dark-mode .person-result,body.dark-mode .dm-sidebar,body.dark-mode .dm-thread,body.dark-mode .community-card,body.dark-mode .news-card,body.dark-mode .modal{background:#112219!important;color:#e8f2eb!important;border-color:#263b30!important}
+body.dark-mode input:not([type=checkbox]):not([type=radio]),body.dark-mode textarea,body.dark-mode select,body.dark-mode .search,body.dark-mode .search input,body.dark-mode .composer input,body.dark-mode .dm-send-form input,body.dark-mode .comment-form input{background:#09150f!important;color:#e8f2eb!important;border-color:#30483a!important}
+body.dark-mode input::placeholder,body.dark-mode textarea::placeholder{color:#91a99a!important}
+body.dark-mode .nav button,body.dark-mode .mobile-nav button{color:#a9bcb0}
+body.dark-mode .nav button.active,body.dark-mode .mobile-nav button.active,body.dark-mode .nav button:hover{background:#183d2c!important;color:#b8f3ce!important}
+body.dark-mode .install-app,body.dark-mode .cancel,body.dark-mode .follow,body.dark-mode .community-action{background:#183d2c!important;color:#c6f5d7!important;border-color:#315b43!important}
+body.dark-mode .trend,body.dark-mode .notification-row,body.dark-mode .dm-conversation,body.dark-mode .my-video-card{background:#112219!important;border-color:#263b30!important;color:#e8f2eb!important}
+body.dark-mode .trend b,body.dark-mode .post-head b,body.dark-mode .people b,body.dark-mode .profile-copy h2,body.dark-mode .section-head h3,body.dark-mode .hero h2{color:#e8f2eb!important}
+body.dark-mode .profile-copy p,body.dark-mode .profile-help,body.dark-mode .auth-sub{color:#9aafa3}
+.theme-toggle{min-width:42px;min-height:42px;display:inline-grid;place-items:center;border-radius:13px}
+body.dark-mode .theme-toggle{background:#183d2c!important;border:1px solid #41644e!important;color:#d7ffe5!important;box-shadow:0 5px 18px #0008}
+body.dark-mode .profile-cover .media-pick{background:#112219;color:#c6f5d7}
+body.dark-mode .save-video-button{background:#10281c;color:#e8f2eb;border-color:#52735e}
+@media(max-width:700px){.theme-toggle{position:fixed!important;right:14px!important;bottom:calc(82px + env(safe-area-inset-bottom))!important;z-index:120!important;width:46px;height:46px;border-radius:50%!important;background:#fff!important;color:#10251d!important;box-shadow:0 5px 20px #0003!important}body.dark-mode .theme-toggle{background:#183d2c!important;color:#e8f2eb!important}}
 </style>
 </head>
 <body><div class="ambient"></div><div class="intro"><div><div class="intro-mark">NEX<span>O</span>RA</div><div class="intro-line"></div></div></div>
@@ -1351,8 +1369,8 @@ loadGlobalFeed();loadVideos();loadAiCreators();loadCommunities();
 /* Persistent light/dark appearance */
 const themeButton=$('#themeToggle');
 function setNexoraTheme(mode){
- const dark=mode==='dark';document.body.classList.toggle('dark-mode',dark);
- themeButton.textContent=dark?'☀':'◐';themeButton.title=dark?'Switch to light mode':'Switch to dark mode';themeButton.setAttribute('aria-label',themeButton.title);
+ const dark=mode==='dark';document.body.classList.toggle('dark-mode',dark);document.documentElement.style.colorScheme=dark?'dark':'light';
+ if(themeButton){themeButton.textContent=dark?'☀':'◐';themeButton.title=dark?'Switch to light mode':'Switch to dark mode';themeButton.setAttribute('aria-label',themeButton.title);themeButton.setAttribute('aria-pressed',String(dark))}
  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?'#09150f':'#f6faf7';
  try{localStorage.setItem('nexora-theme',dark?'dark':'light')}catch{}
 }
