@@ -1082,10 +1082,10 @@ function animateNexoraGift(videoId,code){
  setTimeout(()=>burst.remove(),4300);
 }
 function setupGiftRealtime(videoIds){
- giftChannels.forEach(ch=>supabaseClient.removeChannel(ch));giftChannels=[];
+ giftChannels.forEach(ch=>supabaseClient.removeChannel(ch));giftChannels=[];giftChannelMap.clear();
  videoIds.forEach(id=>{
   const ch=supabaseClient.channel('nexora-gifts-'+id).on('broadcast',{event:'gift'},({payload})=>{if(payload?.sender!==currentUser?.id)animateNexoraGift(id,payload?.code)}).subscribe();
-  giftChannels.push(ch);
+  giftChannels.push(ch);giftChannelMap.set(id,ch);
  });
 }
 
@@ -1175,7 +1175,7 @@ setInterval(()=>{if(currentUser&&$('#page-messages')?.classList.contains('active
 
 supabaseClient.auth.onAuthStateChange((event,session)=>{
  currentUser=session?.user||null;
- if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){loadGlobalFeed();loadVideos();loadAiCreators();loadCommunities()}
+ if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){loadGlobalFeed();loadVideos();loadAiCreators();loadCommunities();refreshCoinWallet()}
 });
 if(location.hash.startsWith('#video-'))go('videos');
 loadGlobalFeed();loadVideos();loadAiCreators();loadCommunities();
