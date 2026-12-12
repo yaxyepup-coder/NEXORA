@@ -201,6 +201,11 @@ body.video-mode{background:#050807;color:#fff}
 
 .video-mode .video-upload-fab{display:none!important}
 .live-lobby-actions #liveTitle{width:min(230px,45vw);min-width:140px;border:1px solid #ffffff28;border-radius:999px;background:#171717;color:#fff;padding:10px 13px;font-size:11px;outline:none}
+
+/* Restore a clear play control only while a video is paused. */
+.video-mode .video-play-toggle{opacity:0;pointer-events:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border:1px solid #ffffffbb;border-radius:50%;background:#07140ebd;color:#fff;font-size:25px;display:grid;place-items:center;z-index:6;box-shadow:0 8px 28px #0006;backdrop-filter:blur(8px);transition:opacity .18s}
+.video-mode .video-card.video-paused .video-play-toggle{opacity:1;pointer-events:auto}
+.video-mode .video-play-toggle:focus-visible{outline:3px solid #c9f66b;outline-offset:4px}
 </style>
 </head>
 <body><div class="ambient"></div><div class="intro"><div><div class="intro-mark">NEX<span>O</span>RA</div><div class="intro-line"></div></div></div>
@@ -766,14 +771,22 @@ async function loadVideos(){
   const liked=!!currentUser&&videoLikes.some(x=>x.user_id===currentUser.id);
   const avatar=profile.avatar_url?'<img src="'+escapeHTML(profile.avatar_url)+'" alt="">':'<span>'+escapeHTML((creator||'N').slice(0,1).toUpperCase())+'</span>';
   const viewedByMe=!!currentUser&&videoViews.some(x=>x.viewer_id===currentUser.id);
-  return '<article class="video-card" data-video-id="'+v.id+'" data-owner-id="'+(v.owner_id||'')+'" data-viewed-by-me="'+viewedByMe+'"><video class="nexora-video" autoplay playsinline webkit-playsinline loop preload="auto" src="'+escapeHTML(url||'')+'" aria-label="Video by '+escapeHTML(creator)+'"></video><div class="video-shade"></div><div class="video-topline"><span>✦ NEXORA</span><span>'+(ai?'AI CREATOR':'COMMUNITY')+'</span></div><div class="video-side-actions"><button type="button" data-video-like class="video-action '+(liked?'liked':'')+'" aria-label="Like video"><span class="action-icon">♥</span><span data-like-count>'+videoLikes.length+'</span></button><small class="ai-engagement-count">✦ '+aiLikes+' AI likes</small><button type="button" data-video-comments class="video-action video-comments-action" aria-label="Open comments"><span class="action-icon">▤</span><span data-comment-count>'+videoComments.length+'</span></button><small class="ai-engagement-count">✦ '+aiComments+' AI comments</small><button type="button" data-video-share class="video-action" aria-label="Share video"><span class="action-icon">↗</span><span>'+videoShares.length+'</span></button></div><div class="video-bottom-info"><div class="video-creator"><span class="video-avatar">'+avatar+'</span><b>'+escapeHTML(creator)+verifiedBadge(profile.is_verified)+'</b><span class="video-creator-tag">'+(ai?'AI':'CREATOR')+'</span></div><div class="video-caption">'+escapeHTML(v.caption||'')+'</div><small>'+'<span data-view-count>'+videoViews.length+'</span> views · '+niceTime(v.created_at)+'</small></div></article>';
+  return '<article class="video-card" data-video-id="'+v.id+'" data-owner-id="'+(v.owner_id||'')+'" data-viewed-by-me="'+viewedByMe+'"><video class="nexora-video" autoplay playsinline webkit-playsinline loop preload="auto" src="'+escapeHTML(url||'')+'" aria-label="Video by '+escapeHTML(creator)+'"></video><button type="button" class="video-play-toggle" data-video-play aria-label="Play video">▶</button><div class="video-shade"></div><div class="video-topline"><span>✦ NEXORA</span><span>'+(ai?'AI CREATOR':'COMMUNITY')+'</span></div><div class="video-side-actions"><button type="button" data-video-like class="video-action '+(liked?'liked':'')+'" aria-label="Like video"><span class="action-icon">♥</span><span data-like-count>'+videoLikes.length+'</span></button><small class="ai-engagement-count">✦ '+aiLikes+' AI likes</small><button type="button" data-video-comments class="video-action video-comments-action" aria-label="Open comments"><span class="action-icon">▤</span><span data-comment-count>'+videoComments.length+'</span></button><small class="ai-engagement-count">✦ '+aiComments+' AI comments</small><button type="button" data-video-share class="video-action" aria-label="Share video"><span class="action-icon">↗</span><span>'+videoShares.length+'</span></button></div><div class="video-bottom-info"><div class="video-creator"><span class="video-avatar">'+avatar+'</span><b>'+escapeHTML(creator)+verifiedBadge(profile.is_verified)+'</b><span class="video-creator-tag">'+(ai?'AI':'CREATOR')+'</span></div><div class="video-caption">'+escapeHTML(v.caption||'')+'</div><small>'+'<span data-view-count>'+videoViews.length+'</span> views · '+niceTime(v.created_at)+'</small></div></article>';
  }).join('');
  el.querySelectorAll('[data-video-like]').forEach(b=>b.addEventListener('click',toggleVideoLike));
  el.querySelectorAll('[data-video-comments]').forEach(b=>b.addEventListener('click',()=>openVideoComments(b.closest('[data-video-id]').dataset.videoId)));
  el.querySelectorAll('[data-video-share]').forEach(b=>b.addEventListener('click',shareVideo));
 
- const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target,card=video.closest('[data-video-id]');if(entry.isIntersecting&&entry.intersectionRatio>.65){video.play().catch(()=>{});recordVideoView(card)}else video.pause()}),{threshold:[.2,.65,.9]});
- el.querySelectorAll('video.nexora-video').forEach(video=>{video.muted=false;video.defaultMuted=false;video.volume=1;observer.observe(video);});
+ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target,card=video.closest('[data-video-id]');if(entry.isIntersecting&&entry.intersectionRatio>.65){video.play().catch(()=>card?.classList.add('video-paused'));recordVideoView(card)}else video.pause()}),{threshold:[.2,.65,.9]});
+ el.querySelectorAll('video.nexora-video').forEach(video=>{
+  const card=video.closest('.video-card'),playButton=card?.querySelector('[data-video-play]');
+  video.muted=false;video.defaultMuted=false;video.volume=1;
+  const syncPlayState=()=>{card?.classList.toggle('video-paused',video.paused);if(playButton)playButton.textContent=video.paused?'▶':'Ⅱ';if(playButton)playButton.setAttribute('aria-label',video.paused?'Play video':'Pause video')};
+  video.addEventListener('play',syncPlayState);video.addEventListener('pause',syncPlayState);video.addEventListener('ended',syncPlayState);
+  playButton?.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();try{if(video.paused)await video.play();else video.pause()}catch(err){card?.classList.add('video-paused');toast('Tap play again if your browser blocked playback')}});
+  video.addEventListener('click',()=>{if(video.paused)video.play().catch(()=>card?.classList.add('video-paused'));else video.pause()});
+  syncPlayState();observer.observe(video);
+ });
  const wanted=location.hash.match(/^#video-(.+)$/);if(wanted){const target=el.querySelector('[data-video-id="'+CSS.escape(wanted[1])+'"]');if(target)setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),120)}
 }
 
