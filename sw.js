@@ -1,4 +1,4 @@
-const CACHE='nexora-shell-v15';
+const CACHE='nexora-shell-v16';
 const BASE=new URL('./',self.registration.scope);
 const CORE=[new URL('./',self.registration.scope).href,new URL('index.html',self.registration.scope).href,new URL('manifest.webmanifest',self.registration.scope).href,new URL('assets/nexora.svg',self.registration.scope).href];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
