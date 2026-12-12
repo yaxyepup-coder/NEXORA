@@ -659,7 +659,7 @@ $('#aiReviewList')?.addEventListener('click',async e=>{
 
 /* NEXORA Live — public WebRTC beta using Supabase Realtime signaling */
 let liveChannel=null,liveStream=null,liveSessionId=null,liveRole=null,liveClientId=null,liveHostClientId=null,livePeers=new Map(),livePeer=null,livePendingCandidates=[],liveCandidateQueues=new Map(),liveSelectedSession=null,liveHeartbeatTimer=null;
-let liveLikeCount=0,liveLastChatAt=0,liveHostProfile=null,liveGiftIndex=0;
+let liveLikeCount=0,liveLastChatAt=0,liveHostProfile=null,liveGiftIndex=0;let liveMicUnavailable=false;
 function newLiveClientId(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():'lc-'+Date.now()+'-'+Math.random().toString(36).slice(2)}
 function setLiveStatus(message){const el=$('#liveStageStatus');if(el)el.textContent=message}
 function showLiveModal(title,role){liveLikeCount=0;liveLastChatAt=0;$('#liveLikeCount').textContent='0 likes';$('#liveHeartLayer').innerHTML='';$('#liveChatList').innerHTML='';$('#liveChatInput').value='';$('#liveStageTitle').textContent=title||'NEXORA LIVE';$('#liveCaptionTitle').textContent=title||'Live on NEXORA';$('#liveCreatorLabel').textContent=role==='host'?'You are live':'NEXORA creator';$('#liveFollowButton').hidden=role==='host';$('#liveFollowButton').textContent='＋ Follow';$('#liveFollowButton').dataset.following='false';$('#liveFollowButton').dataset.hostId='';$('#liveModal').classList.add('open');$('#liveModal').setAttribute('aria-hidden','false');$('#liveStop').style.display=role==='host'?'inline-flex':'none';$('#liveMicToggle').style.display=role==='host'?'inline-flex':'none';$('#liveCameraToggle').style.display=role==='host'?'inline-flex':'none';$('#liveReport').style.display=role==='viewer'?'inline-flex':'none';$('#liveWaiting').textContent=role==='host'?'You are live. Invite people to watch.':'Connecting to the live stream…';$('#liveWaiting').style.display='block';}
@@ -729,7 +729,8 @@ async function startLive(){
   if(liveChannel){await supabaseClient.removeChannel(liveChannel);liveChannel=null}
   if(liveSessionId)await supabaseClient.from('live_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',liveSessionId);
   liveSessionId=null;liveRole=null;$('#liveVideoWrap').classList.remove('local-host');
-  toast(e.message||'Could not start live.');console.error('Start live:',e);
+  const cameraMessage=e?.name==='NotAllowedError'?'Camera permission was blocked. Allow camera access for this site in your browser settings, then try again.':e?.name==='NotReadableError'?'The camera is busy in another app. Close other camera apps and try again.':e?.name==='NotFoundError'?'No available camera was found on this device.':(e.message||'Could not start live.');
+  toast(cameraMessage);console.error('Start live:',e);
  }finally{button.disabled=false;button.textContent='＋ Go LIVE';liveMicUnavailable=false}
 }
 async function joinLive(sessionId){
