@@ -306,6 +306,28 @@ body.video-mode{background:#050807;color:#fff}
 @keyframes universeTitle{0%,20%{opacity:0;transform:translateY(25px) scale(.7)}34%,78%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-25px) scale(1.2)}}
 @media(prefers-reduced-motion:reduce){.live-gift-universe-show *{animation-duration:1ms!important;animation-iteration-count:1!important}}
 
+
+/* Universe LIVE gift: keep the creator's face clear; spectacle stays around the frame */
+.live-gift-universe-show{background:transparent!important;animation:liveGiftCurtain 24s ease-in-out both!important}
+.live-gift-universe-show .live-gift-backdrop{background:radial-gradient(ellipse at 12% 88%,#4b22a755,transparent 36%),radial-gradient(ellipse at 92% 8%,#155bb855,transparent 34%),linear-gradient(135deg,#08051d22,#02030a18)!important;opacity:.34!important;animation:none!important}
+.live-gift-universe-show .live-gift-rays{opacity:.23}
+.live-gift-universe-show .live-gift-halo{width:115vw;max-width:none;aspect-ratio:1;border-width:2px;border-color:#d9c2ff99;box-shadow:0 0 28px #9b5cff88,0 0 80px #6538d855;animation:universeFrameRing 24s ease both}
+.live-gift-universe-show .live-universe-scene{z-index:1;pointer-events:none}
+.live-gift-universe-show .live-universe-nebula{width:140vw;height:110vh;opacity:.24;filter:blur(32px)}
+.live-gift-universe-show .live-universe-planet{width:clamp(76px,25vw,155px);left:5%;bottom:12%;top:auto;transform-origin:center;animation:universePlanetCorner 24s cubic-bezier(.2,.7,.2,1) both;opacity:.92}
+.live-gift-universe-show .live-universe-orbit{width:118vw;height:30vw;max-height:190px;opacity:.78}
+.live-gift-universe-show .live-universe-orbit.orbit-b{width:130vw;height:43vw;max-height:250px;opacity:.58}
+.live-gift-universe-show .live-universe-moon{left:76%;top:17%;animation:universeMoonEdge 12s linear infinite}
+.live-gift-universe-show .live-universe-comet{top:13%;height:4px;z-index:4;box-shadow:0 0 24px #8bdcff,0 0 55px #9b5cff}
+.live-gift-universe-show .live-gift-trail{z-index:5}
+.live-gift-universe-show .live-gift-title{position:absolute;left:5%;right:5%;bottom:13%;margin:0;font-size:clamp(22px,7vw,42px);text-align:center;pointer-events:none}
+.live-gift-universe-show .live-gift-sender{position:absolute;bottom:7%;margin:0;z-index:6}
+.live-gift-universe-show .live-gift-brand{position:absolute;bottom:3%;margin:0;z-index:6}
+.live-gift-universe-show .live-gift-trail i{animation-duration:7s}
+@keyframes universeFrameRing{0%{transform:scale(.65) rotate(-40deg);opacity:0}15%,78%{opacity:.95}100%{transform:scale(1.45) rotate(80deg);opacity:0}}
+@keyframes universePlanetCorner{0%{transform:translate(-40px,80px) scale(.1) rotate(-100deg);opacity:0}20%{transform:translate(0,0) scale(1) rotate(0);opacity:.95}72%{transform:translate(14px,-10px) scale(1.12) rotate(35deg);opacity:.9}100%{transform:translate(-25px,-80px) scale(.4) rotate(100deg);opacity:0}}
+@keyframes universeMoonEdge{from{transform:rotate(0) translateX(13vw) rotate(0)}to{transform:rotate(360deg) translateX(13vw) rotate(-360deg)}}
+
 </style>
 </head>
 <body><div class="ambient"></div><div class="intro"><div><div class="intro-mark">NEX<span>O</span>RA</div><div class="intro-line"></div></div></div>
