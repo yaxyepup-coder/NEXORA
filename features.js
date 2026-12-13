@@ -245,7 +245,7 @@ function addCreatorMarketplace(){
  let timer;$('#nxMarketSearch').addEventListener('input',e=>{clearTimeout(timer);timer=setTimeout(()=>loadCreatorMarketplace(e.target.value),220)});
  $('#nxMarketGrid').addEventListener('click',async e=>{
   const follow=e.target.closest('[data-market-follow]'),message=e.target.closest('[data-market-message]');
-  if(follow){const fake={dataset:{followUser:follow.dataset.marketFollow,following:follow.dataset.following},disabled:false,textContent:follow.textContent,classList:follow.classList};await toggleMemberFollow(fake);follow.dataset.following=fake.dataset.following;follow.textContent=fake.textContent;follow.classList.toggle('following',fake.dataset.following==='true');return}
+  if(follow){follow.dataset.followUser=follow.dataset.marketFollow;await toggleMemberFollow(follow);return}
   if(message){const person=window.nexoraPeople?.get(message.dataset.marketMessage);if(person)openDirectMessage(person)}
  });
  loadCreatorMarketplace();
