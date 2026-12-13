@@ -209,7 +209,7 @@ async function searchModeratorTarget(term,isHost){
  const {data,error}=await supabaseClient.from('profiles').select('id,username,display_name').ilike('username',q).neq('id',currentUser.id).limit(5);
  if(error){box.textContent=error.message;return}
  box.innerHTML=(data||[]).map(p=>'<div class="nx-mod-result"><span>'+safe(p.display_name||p.username)+' · @'+safe(p.username)+'</span><span>'+(isHost?'<button data-assign-mod="'+safe(p.id)+'">Make moderator</button>':'')+' <button data-mute-user="'+safe(p.id)+'">Mute 10 min</button></span></div>').join('')||'<small>No exact username found.</small>';
- box.onclick=async e=>{const assign=e.target.closest('[data-assign-mod]'),mute=e.target.closest('[data-mute-user]');if(assign){const {error}=await supabaseClient.from('live_moderators').insert({session_id:liveSessionId,user_id:assign.dataset.assignMod,assigned_by:currentUser.id});toast(error?error.message:'Moderator assigned.');loadModeratorList()}if(mute){const {error}=await supabaseClient.from('live_chat_mutes').upsert({session_id:liveSessionId,user_id:mute.dataset.muteUser,muted_until:new Date(Date.now()+600000).toISOString(),created_by:currentUser.id},{onConflict:'session_id,user_id'});toast(error?error.message:'Member muted for 10 minutes.')}}; 
+ box.onclick=async e=>{const assign=e.target.closest('[data-assign-mod]'),mute=e.target.closest('[data-mute-user]');if(assign){const {error}=await supabaseClient.from('live_moderators').insert({session_id:liveSessionId,user_id:assign.dataset.assignMod,assigned_by:currentUser.id});toast(error?error.message:'Moderator assigned.');loadModeratorList()}if(mute){const targetId=mute.dataset.muteUser;const {error:removeError}=await supabaseClient.from('live_chat_mutes').delete().eq('session_id',liveSessionId).eq('user_id',targetId);if(removeError){toast(removeError.message);return}const {error}=await supabaseClient.from('live_chat_mutes').insert({session_id:liveSessionId,user_id:targetId,muted_until:new Date(Date.now()+600000).toISOString(),created_by:currentUser.id});toast(error?error.message:'Member muted for 10 minutes.')}}; 
 }
 async function loadModeratorList(){
  const box=$('#nxModList');if(!box||!liveSessionId)return;
@@ -218,11 +218,11 @@ async function loadModeratorList(){
  box.innerHTML=(data||[]).map(m=>'<div class="nx-mod-result"><span>'+safe(m.profiles?.display_name||m.profiles?.username||'Moderator')+' · @'+safe(m.profiles?.username||'member')+'</span><small>Moderator</small></div>').join('')||'<small>No moderators assigned yet.</small>';
 }
 function patchLiveMuteCheck(){
- const original=window.sendLiveChat;if(typeof original!=='function'||original.__nxMutePatched)return;
+ const original=typeof sendLiveChat==='function'?sendLiveChat:null;if(!original||original.__nxMutePatched)return;
  const wrapped=async function(message){
   if(currentUser&&liveSessionId){const {data,error}=await supabaseClient.from('live_chat_mutes').select('muted_until').eq('session_id',liveSessionId).eq('user_id',currentUser.id).gt('muted_until',new Date().toISOString()).maybeSingle();if(error){toast('Could not verify LIVE chat permissions.');return}if(data){toast('You are temporarily muted in this LIVE chat.');return}}
   return original(message);
- };wrapped.__nxMutePatched=true;window.sendLiveChat=wrapped;
+ };wrapped.__nxMutePatched=true;sendLiveChat=wrapped;
 }
 function init(){
  addStoriesUI();addDiscoveryUI();addCreatorStudio();addProfileCustomization();addNotificationFilters();addVoiceNotes();addLiveModeration();patchLiveMuteCheck();
