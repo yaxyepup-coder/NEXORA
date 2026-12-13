@@ -584,6 +584,7 @@ body.dark-mode .hero h2,body.dark-mode .hero p,body.dark-mode .hero .eyebrow{col
   <button class="auth-switch" id="authSwitch" type="button">Already have an account? Sign in</button>
 </div></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
 <script>
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const SUPABASE_URL='https://evydjprfnnsfqpkrccup.supabase.co';
@@ -1157,7 +1158,7 @@ let videoDiscoveryMode='foryou';
 async function loadVideos(){
  const el=$('#videoFeed');if(!el)return;
  el.innerHTML='<div class="empty-state">Loading worldwide videos…</div>';
- const {data:realVideos,error}=await supabaseClient.from('videos').select('id,owner_id,ai_creator_id,caption,storage_path,video_url,visibility,created_at').eq('visibility','public').order('created_at',{ascending:false}).limit(40);
+ const {data:realVideos,error}=await supabaseClient.from('videos').select('id,owner_id,ai_creator_id,caption,storage_path,video_url,hls_url,visibility,created_at').eq('visibility','public').order('created_at',{ascending:false}).limit(40);
  if(error){console.warn('NEXORA video table unavailable:',error.message)}
  let videos=[...(error?[]:(realVideos||[]))];
  if(!videos.length){el.innerHTML='<div class="empty-state"><strong>The video feed is ready</strong>Upload the first video to NEXORA.</div>';return}
@@ -1183,14 +1184,14 @@ async function loadVideos(){
   if(!videos.length){el.innerHTML='<div class="empty-state"><strong>No videos in this feed yet</strong>Follow creators or switch to For You to discover more.</div>';return}
  el.innerHTML=videos.map(v=>{
   const profile=profiles.get(v.owner_id)||{},ai=creators.get(v.ai_creator_id)||null;
-  let url=v.video_url;if(v.storage_path)url=supabaseClient.storage.from('nexora-videos').getPublicUrl(v.storage_path).data.publicUrl;
+  let url=v.video_url;if(v.storage_path)url=supabaseClient.storage.from('nexora-videos').getPublicUrl(v.storage_path).data.publicUrl;const hlsUrl=v.hls_url||'';
   const creator=ai?.display_name||profile.display_name||profile.username||'NEXORA creator';
   const videoLikes=likes.filter(x=>x.video_id===v.id),videoComments=comments.filter(x=>x.video_id===v.id),videoShares=shares.filter(x=>x.video_id===v.id),videoViews=views.filter(x=>x.video_id===v.id),videoAiEvents=aiEvents.filter(x=>x.video_id===v.id);
   const aiLikes=videoAiEvents.filter(x=>x.action==='like').length,aiComments=videoAiEvents.filter(x=>x.action==='comment').length,videoGifts=gifts.filter(x=>x.video_id===v.id);
   const liked=!!currentUser&&videoLikes.some(x=>x.user_id===currentUser.id);
   const avatar=profile.avatar_url?'<img src="'+escapeHTML(profile.avatar_url)+'" alt="">':'<span>'+escapeHTML((creator||'N').slice(0,1).toUpperCase())+'</span>';
   const viewedByMe=!!currentUser&&videoViews.some(x=>x.viewer_id===currentUser.id);
-  return '<article class="video-card" data-video-id="'+v.id+'" data-owner-id="'+(v.owner_id||'')+'" data-demo="'+(v.is_demo?'true':'false')+'" data-viewed-by-me="'+viewedByMe+'"><video class="nexora-video" playsinline webkit-playsinline loop preload="none" data-src="'+escapeHTML(url||'')+'" aria-label="Video by '+escapeHTML(creator)+'"></video><button type="button" class="video-play-toggle" data-video-play aria-label="Play video">▶</button><div class="video-shade"></div><div class="video-topline"><span>✦ NEXORA</span><span>'+(v.is_demo?'SAMPLE VIDEO':(ai?'AI CREATOR':'COMMUNITY'))+'</span></div><div class="video-side-actions"><button type="button" data-video-like class="video-action '+(liked?'liked':'')+'" '+(v.is_demo?'disabled':'')+' aria-label="Like video"><span class="action-icon">♥</span><span data-like-count>'+videoLikes.length+'</span></button><small class="ai-engagement-count">✦ '+aiLikes+' AI likes</small><button type="button" data-video-comments class="video-action video-comments-action" '+(v.is_demo?'disabled':'')+' aria-label="Open comments"><span class="action-icon">▤</span><span data-comment-count>'+videoComments.length+'</span></button><small class="ai-engagement-count">✦ '+aiComments+' AI comments</small><button type="button" data-video-share class="video-action" '+(v.is_demo?'disabled':'')+' aria-label="Share video"><span class="action-icon">↗</span><span>'+videoShares.length+'</span></button><button type="button" data-video-gift class="video-action gift-action" '+(v.is_demo?'disabled':'')+' aria-label="Send gift"><span class="action-icon">🎁</span><span>'+videoGifts.length+'</span></button></div><div class="video-bottom-info"><div class="video-creator"><span class="video-avatar">'+avatar+'</span><b>'+escapeHTML(creator)+verifiedBadge(profile.is_verified)+'</b><span class="video-creator-tag">'+(ai?'AI':'CREATOR')+'</span></div><div class="video-caption">'+escapeHTML(v.caption||'')+'</div><small>'+'<span data-view-count>'+videoViews.length+'</span> views · '+niceTime(v.created_at)+'</small></div></article>';
+  return '<article class="video-card" data-video-id="'+v.id+'" data-owner-id="'+(v.owner_id||'')+'" data-demo="'+(v.is_demo?'true':'false')+'" data-viewed-by-me="'+viewedByMe+'"><video class="nexora-video" playsinline webkit-playsinline loop preload="none" data-hls-src="'+escapeHTML(hlsUrl)+'" data-src="'+escapeHTML(url||'')+'" aria-label="Video by '+escapeHTML(creator)+'"></video><button type="button" class="video-play-toggle" data-video-play aria-label="Play video">▶</button><div class="video-shade"></div><div class="video-topline"><span>✦ NEXORA</span><span>'+(v.is_demo?'SAMPLE VIDEO':(ai?'AI CREATOR':'COMMUNITY'))+'</span></div><div class="video-side-actions"><button type="button" data-video-like class="video-action '+(liked?'liked':'')+'" '+(v.is_demo?'disabled':'')+' aria-label="Like video"><span class="action-icon">♥</span><span data-like-count>'+videoLikes.length+'</span></button><small class="ai-engagement-count">✦ '+aiLikes+' AI likes</small><button type="button" data-video-comments class="video-action video-comments-action" '+(v.is_demo?'disabled':'')+' aria-label="Open comments"><span class="action-icon">▤</span><span data-comment-count>'+videoComments.length+'</span></button><small class="ai-engagement-count">✦ '+aiComments+' AI comments</small><button type="button" data-video-share class="video-action" '+(v.is_demo?'disabled':'')+' aria-label="Share video"><span class="action-icon">↗</span><span>'+videoShares.length+'</span></button><button type="button" data-video-gift class="video-action gift-action" '+(v.is_demo?'disabled':'')+' aria-label="Send gift"><span class="action-icon">🎁</span><span>'+videoGifts.length+'</span></button></div><div class="video-bottom-info"><div class="video-creator"><span class="video-avatar">'+avatar+'</span><b>'+escapeHTML(creator)+verifiedBadge(profile.is_verified)+'</b><span class="video-creator-tag">'+(ai?'AI':'CREATOR')+'</span></div><div class="video-caption">'+escapeHTML(v.caption||'')+'</div><small>'+'<span data-view-count>'+videoViews.length+'</span> views · '+niceTime(v.created_at)+'</small></div></article>';
  }).join('');
  el.querySelectorAll('[data-video-like]').forEach(b=>b.addEventListener('click',toggleVideoLike));
  el.querySelectorAll('[data-video-comments]').forEach(b=>b.addEventListener('click',()=>openVideoComments(b.closest('[data-video-id]').dataset.videoId)));
@@ -1199,7 +1200,28 @@ async function loadVideos(){
  setupGiftRealtime(videoIds);
 
  let activeFeedVideo=null;
- const attachVideoSource=video=>{if(!video.getAttribute('src')&&video.dataset.src){video.setAttribute('src',video.dataset.src);video.load()}};
+ const attachVideoSource=video=>{
+   if(video.dataset.hlsSrc&&window.Hls&&Hls.isSupported()){
+    if(!video._nexoraHls){
+     const conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+     const downlink=Number(conn?.downlink)||0;
+     const estimate=downlink>0?Math.max(250000,Math.round(downlink*1000000*.65)):1000000;
+     const hls=new Hls({startLevel:-1,capLevelToPlayerSize:true,abrEwmaDefaultEstimate:estimate,abrBandWidthFactor:.8,abrBandWidthUpFactor:.7,enableWorker:true});
+     video._nexoraHls=hls;
+     hls.on(Hls.Events.ERROR,(_event,data)=>{
+      if(!data.fatal)return;
+      if(data.type===Hls.ErrorTypes.NETWORK_ERROR){hls.startLoad();return}
+      if(data.type===Hls.ErrorTypes.MEDIA_ERROR){hls.recoverMediaError();return}
+      hls.destroy();video._nexoraHls=null;
+      if(video.dataset.src){video.src=video.dataset.src;video.load();video.play().catch(()=>{})}
+     });
+     hls.loadSource(video.dataset.hlsSrc);hls.attachMedia(video);
+    }
+    return;
+   }
+   if(video.dataset.hlsSrc&&video.canPlayType('application/vnd.apple.mpegurl')&&!video.getAttribute('src')){video.src=video.dataset.hlsSrc;video.load();return}
+   if(!video.getAttribute('src')&&video.dataset.src){video.setAttribute('src',video.dataset.src);video.load()}
+  };
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
   const video=entry.target,card=video.closest('[data-video-id]');
   if(entry.isIntersecting&&entry.intersectionRatio>.12)attachVideoSource(video);
@@ -1213,7 +1235,7 @@ async function loadVideos(){
    activeFeedVideo=null;
   }
   if(!entry.isIntersecting&&Math.abs(entry.boundingClientRect.top)>window.innerHeight*1.5&&video.hasAttribute('src')){
-   video.pause();video.removeAttribute('src');video.load();
+   video.pause();if(video._nexoraHls){video._nexoraHls.destroy();video._nexoraHls=null}video.removeAttribute('src');video.load();
   }
  }),{rootMargin:'120px 0px',threshold:[0,.08,.12,.35]});
  el.querySelectorAll('video.nexora-video').forEach(video=>{
