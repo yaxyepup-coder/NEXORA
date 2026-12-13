@@ -1178,8 +1178,9 @@ async function loadVideos(){
   const followingIds=new Set((followingRes.data||[]).map(x=>x.following_id));
   const countFor=(rows,id)=>rows.reduce((n,row)=>n+(row.video_id===id?1:0),0);
   if(videoDiscoveryMode==='following')videos=videos.filter(v=>v.owner_id&&followingIds.has(v.owner_id));
-  const score=v=>{const age=Math.max(0,(Date.now()-new Date(v.created_at).getTime())/3600000);return (followingIds.has(v.owner_id)?28:0)+countFor(likes,v.id)*3+countFor(comments,v.id)*5+countFor(shares,v.id)*7+countFor(views,v.id)*.12+Math.max(0,72-age)*.35};
+  const score=v=>{const age=Math.max(0,(Date.now()-new Date(v.created_at).getTime())/3600000),engagement=countFor(likes,v.id)*3+countFor(comments,v.id)*5+countFor(shares,v.id)*7+countFor(views,v.id)*.12;return videoDiscoveryMode==='trending'?engagement+Math.max(0,48-age)*.5:(followingIds.has(v.owner_id)?28:0)+engagement+Math.max(0,72-age)*.35};
   videos.sort((a,b)=>videoDiscoveryMode==='recent'?new Date(b.created_at)-new Date(a.created_at):score(b)-score(a));
+  if(!videos.length){el.innerHTML='<div class="empty-state"><strong>No videos in this feed yet</strong>Follow creators or switch to For You to discover more.</div>';return}
  el.innerHTML=videos.map(v=>{
   const profile=profiles.get(v.owner_id)||{},ai=creators.get(v.ai_creator_id)||null;
   let url=v.video_url;if(v.storage_path)url=supabaseClient.storage.from('nexora-videos').getPublicUrl(v.storage_path).data.publicUrl;
