@@ -132,7 +132,7 @@ async function saveProfileCustomization(){
  const b=$('#nxProfileSave');b.disabled=true;
  const {error}=await supabaseClient.from('profiles').update({profile_theme:theme,accent_color:color,profile_link:link,pinned_video_id:pinned}).eq('id',currentUser.id);
  b.disabled=false;if(error){toast('Profile settings could not save: '+error.message);return}
- applyProfileAccent(color);toast('Profile customization saved.');
+ applyProfileAccent(color);await loadProfileCustomization();toast('Profile customization saved.');
 }
 function addNotificationFilters(){
  const box=$('#notificationList');if(!box||$('#nxNotificationFilters'))return;
