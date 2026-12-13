@@ -1202,20 +1202,20 @@ async function loadVideos(){
  const attachVideoSource=video=>{if(!video.getAttribute('src')&&video.dataset.src){video.setAttribute('src',video.dataset.src);video.load()}};
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
   const video=entry.target,card=video.closest('[data-video-id]');
-  if(entry.isIntersecting&&entry.intersectionRatio>.2)attachVideoSource(video);
-  if(entry.isIntersecting&&entry.intersectionRatio>.65){
+  if(entry.isIntersecting&&entry.intersectionRatio>.12)attachVideoSource(video);
+  if(entry.isIntersecting&&entry.intersectionRatio>.35){
    if(activeFeedVideo&&activeFeedVideo!==video)activeFeedVideo.pause();
    activeFeedVideo=video;
-   video.play().catch(()=>card?.classList.add('video-paused'));
+   if(video.paused)video.play().catch(()=>card?.classList.add('video-paused'));
    recordVideoView(card);
-  }else{
+  }else if((!entry.isIntersecting||entry.intersectionRatio<.08)&&activeFeedVideo===video){
    video.pause();
-   if(activeFeedVideo===video)activeFeedVideo=null;
+   activeFeedVideo=null;
   }
   if(!entry.isIntersecting&&Math.abs(entry.boundingClientRect.top)>window.innerHeight*1.5&&video.hasAttribute('src')){
    video.pause();video.removeAttribute('src');video.load();
   }
- }),{rootMargin:'120px 0px',threshold:[0,.2,.65]});
+ }),{rootMargin:'120px 0px',threshold:[0,.08,.12,.35]});
  el.querySelectorAll('video.nexora-video').forEach(video=>{
   const card=video.closest('.video-card'),playButton=card?.querySelector('[data-video-play]');
   video.muted=false;video.defaultMuted=false;video.volume=1;
