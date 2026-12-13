@@ -5,7 +5,7 @@ const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const safe=(v)=>typeof escapeHTML==='function'?escapeHTML(String(v??'')):String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const palettes={emerald:'#0b9b68',ocean:'#2584c7',violet:'#8b5cf6',sunset:'#e87948'};
 let storyRows=[],storyIndex=0,storyTimer=null,notificationFilter='all',recording=null,recorder=null,recordedChunks=[];
-function signedIn(){if(!window.currentUser){openAuth('signin');toast('Sign in to use this feature.');return false}return true}
+function signedIn(){if(!currentUser){openAuth('signin');toast('Sign in to use this feature.');return false}return true}
 function injectStyle(id,css){if(document.getElementById(id))return;const s=document.createElement('style');s.id=id;s.textContent=css;document.head.appendChild(s)}
 injectStyle('nexora-feature-style',`
 .nx-feature-panel{background:var(--white);border:1px solid var(--line);border-radius:19px;padding:16px;margin:16px 0;box-shadow:var(--shadow)}
@@ -148,7 +148,7 @@ function addVoiceNotes(){
  const form=$('#dmSendForm');if(!form||$('#nxVoiceButton'))return;
  const b=document.createElement('button');b.type='button';b.id='nxVoiceButton';b.className='nx-voice-btn';b.textContent='🎙 Voice';b.title='Record a voice note (up to 60 seconds)';form.appendChild(b);
  b.addEventListener('click',async()=>{
-  if(!signedIn())return;if(!window.selectedDmPeer){toast('Choose a conversation first.');return}
+  if(!signedIn())return;if(!selectedDmPeer){toast('Choose a conversation first.');return}
   if(recorder&&recorder.state==='recording'){recorder.stop();b.textContent='Uploading…';b.disabled=true;return}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Voice recording is not supported by this browser.');return}
   try{
@@ -226,9 +226,9 @@ function patchLiveMuteCheck(){
 }
 function init(){
  addStoriesUI();addDiscoveryUI();addCreatorStudio();addProfileCustomization();addNotificationFilters();addVoiceNotes();addLiveModeration();patchLiveMuteCheck();
- if(window.currentUser){loadStories();loadCreatorStudio();loadProfileCustomization()}
+ if(currentUser){loadStories();loadCreatorStudio();loadProfileCustomization()}
  document.addEventListener('click',e=>{if(e.target.closest('[data-page="home"]'))loadStories();if(e.target.closest('[data-page="profile"]')){loadCreatorStudio();loadProfileCustomization()}});
- if(window.supabaseClient?.auth)window.supabaseClient.auth.onAuthStateChange(()=>{setTimeout(()=>{loadStories();loadCreatorStudio();loadProfileCustomization()},300)});
+ if(supabaseClient?.auth)supabaseClient.auth.onAuthStateChange(()=>{setTimeout(()=>{loadStories();loadCreatorStudio();loadProfileCustomization()},300)});
 }
 init();
 })();
