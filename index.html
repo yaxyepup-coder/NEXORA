@@ -1158,7 +1158,7 @@ async function loadVideos(){
  const el=$('#videoFeed');if(!el)return;
  el.innerHTML='<div class="empty-state">Loading worldwide videos…</div>';
  const {data:realVideos,error}=await supabaseClient.from('videos').select('id,owner_id,ai_creator_id,caption,storage_path,video_url,visibility,created_at').eq('visibility','public').order('created_at',{ascending:false}).limit(40);
- if(error){console.warn('NEXORA video table unavailable; showing licensed sample videos instead:',error.message)}
+ if(error){console.warn('NEXORA video table unavailable:',error.message)}
  let videos=[...(error?[]:(realVideos||[]))];
  if(!videos.length){el.innerHTML='<div class="empty-state"><strong>The video feed is ready</strong>Upload the first video to NEXORA.</div>';return}
  const ownerIds=[...new Set(videos.map(v=>v.owner_id).filter(Boolean))],creatorIds=[...new Set(videos.map(v=>v.ai_creator_id).filter(Boolean))],videoIds=videos.map(v=>v.id);
