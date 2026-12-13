@@ -1,0 +1,33 @@
+name: Validate NEXORA feature branch
+on:
+  push:
+    branches: [feature/all-seven-upgrades]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check feature module syntax
+        run: node --check features.js
+      - name: Extract and check inline app script
+        run: |
+          python - <<'PY'
+          import re
+          html = open("index.html", encoding="utf-8").read()
+          scripts = re.findall(r"<script>([\\s\\S]*?)</script>", html)
+          if not scripts:
+              raise SystemExit("No inline application script found")
+          open("/tmp/nexora-inline.js", "w", encoding="utf-8").write(scripts[-1])
+          PY
+          node --check /tmp/nexora-inline.js
+      - name: Verify feature assets are linked
+        run: |
+          grep -q 'features.css' index.html
+          grep -q 'features.js' index.html
+          grep -q 'features.js' sw.js
+          grep -q 'features.css' sw.js
