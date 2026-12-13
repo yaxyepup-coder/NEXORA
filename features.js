@@ -82,7 +82,7 @@ function addDiscoveryUI(){
  const modes=document.createElement('div');modes.className='nx-discovery-modes';modes.id='nxDiscoveryModes';
  modes.innerHTML='<button class="nx-pill active" data-mode="foryou">For You</button><button class="nx-pill" data-mode="following">Following</button><button class="nx-pill" data-mode="trending">Trending</button><button class="nx-pill" data-mode="recent">Recent</button>';
  feed.parentNode.insertBefore(modes,feed);
- modes.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;window.nexoraVideoDiscoveryMode=b.dataset.mode;all('#nxDiscoveryModes [data-mode]').forEach(x=>x.classList.toggle('active',x===b));loadVideos()});
+ modes.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;videoDiscoveryMode=b.dataset.mode;all('#nxDiscoveryModes [data-mode]').forEach(x=>x.classList.toggle('active',x===b));loadVideos()});
 }
 function addCreatorStudio(){
  const profile=$('#page-profile');if(!profile||$('#nxCreatorStudio'))return;
