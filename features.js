@@ -271,8 +271,56 @@ async function loadCreatorMarketplace(term=''){
  box.innerHTML=creators.map(p=>'<article class="nx-market-card"><div class="nx-market-avatar">'+(p.avatar_url?'<img src="'+safe(p.avatar_url)+'" alt="">':safe((p.display_name||p.username||'N').slice(0,1).toUpperCase()))+'</div><div class="nx-market-copy"><b>'+safe(p.display_name||p.username||'NEXORA creator')+(p.is_verified?' <span class="verified-badge">✓</span>':'')+'</b><small>@'+safe(p.username||'member')+' · '+(counts.get(p.id)||0)+' videos</small><p>'+safe((p.bio||'NEXORA community creator').slice(0,110))+'</p></div><div class="nx-market-actions"><button type="button" class="nx-pill '+(following.has(p.id)?'active':'')+'" data-market-follow="'+safe(p.id)+'" data-following="'+(following.has(p.id)?'true':'false')+'">'+(following.has(p.id)?'Following':'Follow')+'</button><button type="button" class="nx-pill" data-market-message="'+safe(p.id)+'">Message</button></div></article>').join('');
 }
 
+
+/* Watch Later: private device-local saved-video collection. */
+const NX_SAVED_KEY='nexora-watch-later-v1';
+let nxSavedMode=false;
+function getSavedVideoIds(){try{const v=JSON.parse(localStorage.getItem(NX_SAVED_KEY)||'[]');return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]}catch{return[]}}
+function setSavedVideoIds(ids){try{localStorage.setItem(NX_SAVED_KEY,JSON.stringify([...new Set(ids)]))}catch{toast('This browser could not save your Watch Later list.')}}
+function updateSavedModeLabel(){const b=$('#nxWatchLaterMode');if(b)b.textContent='▣ Watch later · '+getSavedVideoIds().length}
+function applySavedVideoFilter(){
+ const saved=new Set(getSavedVideoIds()),cards=all('#videoFeed .video-card');
+ cards.forEach(card=>{card.hidden=nxSavedMode&&!saved.has(card.dataset.videoId)});
+ all('#videoFeed .nx-watch-empty').forEach(x=>x.remove());
+ if(nxSavedMode&&!cards.some(card=>!card.hidden)){
+  const empty=document.createElement('div');empty.className='empty-state nx-watch-empty';empty.textContent=saved.size?'Your saved videos are not in the currently loaded feed. Switch to For You or Recent to find them.':'No saved videos yet. Tap the bookmark on any video to keep it here.';
+  $('#videoFeed')?.appendChild(empty);
+ }
+}
+function addWatchLater(){
+ const feed=$('#videoFeed'),modes=$('#nxDiscoveryModes');if(!feed||!modes||$('#nxWatchLaterMode'))return;
+ injectStyle('nx-watch-later-style', '.nx-watch-save{border:1px solid #ffffff65;background:#07140dbb;color:#fff;border-radius:999px;padding:7px 9px;font-size:11px;font-weight:800;margin-top:7px}.nx-watch-save.is-saved{background:#b9f36b;color:#102015;border-color:#b9f36b}.video-card[hidden]{display:none!important}.nx-watch-empty{margin:14px 0}');
+ const mode=document.createElement('button');mode.type='button';mode.id='nxWatchLaterMode';mode.className='nx-pill';mode.textContent='▣ Watch later · '+getSavedVideoIds().length;modes.appendChild(mode);
+ modes.addEventListener('click',e=>{
+  const b=e.target.closest('[data-mode]');if(!b)return;
+  nxSavedMode=b.dataset.mode==='saved';
+  if(nxSavedMode){requestAnimationFrame(applySavedVideoFilter)}
+  else {requestAnimationFrame(()=>{feed.querySelectorAll('.video-card').forEach(card=>card.hidden=false);feed.querySelectorAll('.nx-watch-empty').forEach(x=>x.remove())})}
+ });
+ mode.dataset.mode='saved';
+ feed.addEventListener('click',e=>{
+  const b=e.target.closest('[data-watch-save]');if(!b)return;
+  const id=b.dataset.watchSave;if(!id)return;
+  let ids=getSavedVideoIds();const exists=ids.includes(id);
+  ids=exists?ids.filter(x=>x!==id):[...ids,id];setSavedVideoIds(ids);
+  b.classList.toggle('is-saved',!exists);b.textContent=exists?'▣ Save for later':'✓ Saved';
+  updateSavedModeLabel();if(nxSavedMode)applySavedVideoFilter();
+  toast(exists?'Removed from Watch Later':'Added to Watch Later');
+ });
+ const decorate=()=>{
+  feed.querySelectorAll('.video-card').forEach(card=>{
+   const actions=card.querySelector('.video-side-actions');if(!actions||actions.querySelector('[data-watch-save]'))return;
+   const id=card.dataset.videoId;if(!id)return;
+   const saved=getSavedVideoIds().includes(id),b=document.createElement('button');
+   b.type='button';b.className='nx-watch-save'+(saved?' is-saved':'');b.dataset.watchSave=id;b.textContent=saved?'✓ Saved':'▣ Save for later';b.setAttribute('aria-label',saved?'Remove from Watch Later':'Save video for later');actions.appendChild(b);
+  });
+  updateSavedModeLabel();if(nxSavedMode)applySavedVideoFilter();
+ };
+ const observer=new MutationObserver(decorate);observer.observe(feed,{childList:true,subtree:true});decorate();
+}
+
 function init(){
- addStoriesUI();addDiscoveryUI();addCreatorMarketplace();addCreatorStudio();addProfileCustomization();addNotificationFilters();addVoiceNotes();addLiveModeration();patchLiveMuteCheck();
+ addStoriesUI();addDiscoveryUI();addWatchLater();addCreatorMarketplace();addCreatorStudio();addProfileCustomization();addNotificationFilters();addVoiceNotes();addLiveModeration();patchLiveMuteCheck();
  if(currentUser){loadStories();loadCreatorStudio();loadProfileCustomization()}
  document.addEventListener('click',e=>{if(e.target.closest('[data-page="home"]'))loadStories();if(e.target.closest('[data-page="profile"]')){loadCreatorStudio();loadProfileCustomization()}});
  if(supabaseClient?.auth)supabaseClient.auth.onAuthStateChange(()=>{setTimeout(()=>{loadStories();loadCreatorStudio();loadProfileCustomization()},300)});
