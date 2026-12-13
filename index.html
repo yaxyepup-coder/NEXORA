@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6faf7"><meta name="description" content="NEXORA — your world, in motion.">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/nexora.svg">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/nexora.svg"><link rel="stylesheet" href="./features.css">
 <title>NEXORA — Your world, in motion</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
@@ -714,7 +714,7 @@ function renderNotifications(){
  const unread=notificationItems.filter(n=>!n.read_at).length;updateNotificationBadges(unread);
  box.innerHTML=notificationItems.map(n=>{
   const p=n.actor||{},avatar=p.avatar_url?'<img src="'+escapeHTML(p.avatar_url)+'" alt="">':avatarLetter(p.display_name||p.username);
-  return '<article class="notification-row '+(!n.read_at?'unread':'')+'" role="button" tabindex="0" data-notification-id="'+n.id+'"><div class="notification-avatar">'+avatar+'</div><div class="notification-copy">'+notificationText(n)+'<small>'+niceTime(n.created_at)+'</small></div>'+(!n.read_at?'<span class="notification-dot" aria-label="Unread"></span>':'')+'</article>';
+  return '<article class="notification-row '+(!n.read_at?'unread':'')+'" role="button" tabindex="0" data-notification-id="'+n.id+'" data-notification-type="'+n.type+'"><div class="notification-avatar">'+avatar+'</div><div class="notification-copy">'+notificationText(n)+'<small>'+niceTime(n.created_at)+'</small></div>'+(!n.read_at?'<span class="notification-dot" aria-label="Unread"></span>':'')+'</article>';
  }).join('');
 }
 async function loadNotifications(){
@@ -1151,30 +1151,18 @@ $('#videoTopUi').addEventListener('click',e=>{
 const NEXORA_VIDEO_RESUME_KEY='nexora-video-resume-v1';
 function saveVideoResume(video){const card=video?.closest('.video-card');if(!card)return;try{localStorage.setItem(NEXORA_VIDEO_RESUME_KEY,JSON.stringify({videoId:card.dataset.videoId,time:Number(video.currentTime)||0,at:Date.now()}))}catch{}}
 function readVideoResume(){try{const raw=localStorage.getItem(NEXORA_VIDEO_RESUME_KEY);if(!raw)return null;const data=JSON.parse(raw);if(!data||Date.now()-Number(data.at)>7*86400000)return null;return data}catch{return null}}
-const NEXORA_DEMO_VIDEOS=[
- {id:'demo-sally-first-day',caption:'Sally arrives for her first day · Sample clip · Credit: The Studio, CC BY 4.0',video_url:'https://raw.githubusercontent.com/dlaneycreative-design/studio-open/main/pack-01/sally-first-day.mp4'},
- {id:'demo-chadwick-intro',caption:'Chadwick Blaze makes an entrance · Sample clip · Credit: The Studio, CC BY 4.0',video_url:'https://raw.githubusercontent.com/dlaneycreative-design/studio-open/main/pack-01/chadwick-blaze-intro.mp4'},
- {id:'demo-sally-loop',caption:'Sally: I Am Strong · Sample loop · Credit: The Studio, CC BY 4.0',video_url:'https://raw.githubusercontent.com/dlaneycreative-design/studio-open/main/pack-01/sally-i-am-strong-loop.mp4'},
- {id:'demo-island-loop',caption:'Find Your Island · Sample loop · Credit: The Studio, CC BY 4.0',video_url:'https://raw.githubusercontent.com/dlaneycreative-design/studio-open/main/pack-01/find-your-island-loop.mp4'},
- {id:'demo-lead-me-loop',caption:'Lead Me Lord · Sample loop · Credit: The Studio, CC BY 4.0',video_url:'https://raw.githubusercontent.com/dlaneycreative-design/studio-open/main/pack-01/lead-me-lord-loop.mp4'},
- {id:'demo-jah-vibez',caption:'Jah Vibez: Find Your Island · Sample clip · Credit: The Studio, CC BY 4.0',video_url:'https://raw.githubusercontent.com/dlaneycreative-design/studio-open/main/pack-01/jah-vibez-find-your-island.mp4'},
- {id:'demo-big-buck-bunny',caption:'Big Buck Bunny · Open movie sample · Blender Foundation, CC BY 3.0',video_url:'https://video.blender.org/download/web-videos/bf1f3fb5-b119-4f9f-9930-8e20e892b898-720.mp4'},
- {id:'demo-sintel',caption:'Sintel · Open movie sample · Blender Foundation, CC BY 3.0',video_url:'https://video.blender.org/download/web-videos/0eb052d0-fd51-43e6-aa33-ecdbf77a5d40-720.mp4'},
- {id:'demo-tears-of-steel',caption:'Tears of Steel · Open movie sample · Blender Institute, CC BY 3.0',video_url:'https://video.blender.org/download/web-videos/8533ea43-4271-4a57-9694-e9d0b35e1aa1-720.mp4'},
- {id:'demo-elephants-dream',caption:'Elephants Dream · Open movie sample · Blender Foundation, CC BY 2.5',video_url:'https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov'},
- {id:'demo-spring',caption:'Spring · Open movie sample · Blender Studio, CC BY 4.0',video_url:'https://video.blender.org/download/web-videos/3d95fb3d-c866-42c8-9db1-fe82f48ccb95-720.mp4'},
- {id:'demo-agent-327',caption:'Agent 327: Operation Barbershop · Open movie sample · Blender Studio, CC BY 3.0',video_url:'https://video.blender.org/download/web-videos/264ff760-803e-430e-8d81-15648e904183-804.mp4'}
-];
+const NEXORA_DEMO_VIDEOS=[];
 
+let videoDiscoveryMode='foryou';
 async function loadVideos(){
  const el=$('#videoFeed');if(!el)return;
  el.innerHTML='<div class="empty-state">Loading worldwide videos…</div>';
  const {data:realVideos,error}=await supabaseClient.from('videos').select('id,owner_id,ai_creator_id,caption,storage_path,video_url,visibility,created_at').eq('visibility','public').order('created_at',{ascending:false}).limit(40);
- if(error){console.warn('NEXORA video table unavailable; showing licensed sample videos instead:',error.message)}
- const videos=[...(error?[]:(realVideos||[])),...NEXORA_DEMO_VIDEOS.map(v=>({...v,owner_id:null,ai_creator_id:null,storage_path:null,visibility:'sample',created_at:new Date().toISOString(),is_demo:true}))];
+ if(error){console.warn('NEXORA video table unavailable:',error.message)}
+ let videos=[...(error?[]:(realVideos||[]))];
  if(!videos.length){el.innerHTML='<div class="empty-state"><strong>The video feed is ready</strong>Upload the first video to NEXORA.</div>';return}
  const ownerIds=[...new Set(videos.map(v=>v.owner_id).filter(Boolean))],creatorIds=[...new Set(videos.map(v=>v.ai_creator_id).filter(Boolean))],videoIds=videos.map(v=>v.id);
- const [profileRes,creatorRes,likesRes,commentsRes,sharesRes,viewsRes,aiEventsRes,giftsRes]=await Promise.all([
+ const [profileRes,creatorRes,likesRes,commentsRes,sharesRes,viewsRes,aiEventsRes,giftsRes,followingRes]=await Promise.all([
   ownerIds.length?supabaseClient.from('profiles').select('id,username,display_name,avatar_url,is_verified').in('id',ownerIds):Promise.resolve({data:[],error:null}),
   creatorIds.length?supabaseClient.from('ai_creators').select('id,handle,display_name').in('id',creatorIds):Promise.resolve({data:[],error:null}),
   supabaseClient.from('video_likes').select('video_id,user_id').in('video_id',videoIds),
@@ -1182,10 +1170,17 @@ async function loadVideos(){
   supabaseClient.from('video_shares').select('video_id,user_id').in('video_id',videoIds),
   supabaseClient.from('video_views').select('video_id,viewer_id').in('video_id',videoIds),
   supabaseClient.from('ai_engagement_events').select('video_id,action').in('video_id',videoIds),
-  supabaseClient.from('nexora_gifts_sent').select('video_id,gift_code').in('video_id',videoIds)
- ]);
+  supabaseClient.from('nexora_gifts_sent').select('video_id,gift_code').in('video_id',videoIds),
+   currentUser?supabaseClient.from('follows').select('following_id').eq('follower_id',currentUser.id):Promise.resolve({data:[],error:null})
+  ]);
  const profiles=new Map((profileRes.data||[]).map(p=>[p.id,p])),creators=new Map((creatorRes.data||[]).map(p=>[p.id,p]));
  const likes=likesRes.data||[],comments=commentsRes.data||[],shares=sharesRes.data||[],views=viewsRes.data||[],aiEvents=aiEventsRes.data||[],gifts=giftsRes.data||[];
+  const followingIds=new Set((followingRes.data||[]).map(x=>x.following_id));
+  const countFor=(rows,id)=>rows.reduce((n,row)=>n+(row.video_id===id?1:0),0);
+  if(videoDiscoveryMode==='following')videos=videos.filter(v=>v.owner_id&&followingIds.has(v.owner_id));
+  const score=v=>{const age=Math.max(0,(Date.now()-new Date(v.created_at).getTime())/3600000),engagement=countFor(likes,v.id)*3+countFor(comments,v.id)*5+countFor(shares,v.id)*7+countFor(views,v.id)*.12;return videoDiscoveryMode==='trending'?engagement+Math.max(0,48-age)*.5:(followingIds.has(v.owner_id)?28:0)+engagement+Math.max(0,72-age)*.35};
+  videos.sort((a,b)=>videoDiscoveryMode==='recent'?new Date(b.created_at)-new Date(a.created_at):score(b)-score(a));
+  if(!videos.length){el.innerHTML='<div class="empty-state"><strong>No videos in this feed yet</strong>Follow creators or switch to For You to discover more.</div>';return}
  el.innerHTML=videos.map(v=>{
   const profile=profiles.get(v.owner_id)||{},ai=creators.get(v.ai_creator_id)||null;
   let url=v.video_url;if(v.storage_path)url=supabaseClient.storage.from('nexora-videos').getPublicUrl(v.storage_path).data.publicUrl;
@@ -1554,4 +1549,4 @@ if('serviceWorker'in navigator && location.protocol.startsWith('http')){
   try{const registration=await navigator.serviceWorker.register('./sw.js');await registration.update()}catch(error){console.warn('NEXORA update check failed',error)}
  });
 }
-</script></body></html>
+</script><script src="./features.js"></script></body></html>
