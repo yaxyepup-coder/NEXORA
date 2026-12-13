@@ -8,6 +8,16 @@ let storyRows=[],storyIndex=0,storyTimer=null,notificationFilter='all',recording
 function signedIn(){if(!currentUser){openAuth('signin');toast('Sign in to use this feature.');return false}return true}
 function injectStyle(id,css){if(document.getElementById(id))return;const s=document.createElement('style');s.id=id;s.textContent=css;document.head.appendChild(s)}
 injectStyle('nexora-feature-style',`
+.nx-market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nx-market-card{min-width:0;display:flex;flex-direction:column;gap:10px;padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--paper)}
+.nx-market-avatar{width:48px;height:48px;border-radius:16px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#d3f5b0,#8bdcb2);color:#14583e;font-weight:900}
+.nx-market-avatar img{width:100%;height:100%;object-fit:cover}
+.nx-market-copy{min-width:0}.nx-market-copy b{font-size:13px}.nx-market-copy small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.nx-market-copy p{font-size:11px;line-height:1.5;color:var(--muted);margin:7px 0 0;overflow-wrap:anywhere}
+.nx-market-actions{display:flex;gap:6px;flex-wrap:wrap}.nx-market-actions .nx-pill{padding:7px 9px}
+body.dark-mode .nx-market-card{background:#0c1b13;border-color:#263b30}
+@media(max-width:520px){.nx-market-grid{grid-template-columns:1fr}.nx-market-card{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start}.nx-market-actions{grid-column:1/-1}}
+
 .nx-feature-panel{background:var(--white);border:1px solid var(--line);border-radius:19px;padding:16px;margin:16px 0;box-shadow:var(--shadow)}
 .nx-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.nx-panel-head h3{font:700 17px 'Space Grotesk';margin:0}
 .nx-pill{border:1px solid var(--line);background:var(--white);color:var(--muted);border-radius:999px;padding:8px 12px;font-size:11px;font-weight:800}
@@ -225,8 +235,44 @@ function patchLiveMuteCheck(){
   return original(message);
  };wrapped.__nxMutePatched=true;sendLiveChat=wrapped;
 }
+/* Creator collaboration marketplace: real member profiles, real video counts, and existing follow/DM flows. */
+function addCreatorMarketplace(){
+ const explore=$('#page-explore');if(!explore||$('#nxCreatorMarketplace'))return;
+ const panel=document.createElement('section');panel.className='nx-feature-panel';panel.id='nxCreatorMarketplace';
+ panel.innerHTML='<div class="nx-panel-head"><div><h3>Creator Marketplace</h3><small style="color:var(--muted)">Discover creators and connect for collaborations</small></div><button class="nx-pill" id="nxMarketRefresh" type="button">Refresh ↻</button></div><div class="search" style="margin:0 0 12px">⌕ <input id="nxMarketSearch" placeholder="Find creators by name or username…" autocomplete="off"></div><div class="nx-market-grid" id="nxMarketGrid"><div class="search-hint">Loading real NEXORA creators…</div></div><p class="search-hint" style="margin:12px 0 0">Connect directly through NEXORA messages. This is a collaboration directory, not a payment or hiring service.</p>';
+ explore.appendChild(panel);
+ $('#nxMarketRefresh').addEventListener('click',loadCreatorMarketplace);
+ let timer;$('#nxMarketSearch').addEventListener('input',e=>{clearTimeout(timer);timer=setTimeout(()=>loadCreatorMarketplace(e.target.value),220)});
+ $('#nxMarketGrid').addEventListener('click',async e=>{
+  const follow=e.target.closest('[data-market-follow]'),message=e.target.closest('[data-market-message]');
+  if(follow){const fake={dataset:{followUser:follow.dataset.marketFollow,following:follow.dataset.following},disabled:false,textContent:follow.textContent,classList:follow.classList};await toggleMemberFollow(fake);follow.dataset.following=fake.dataset.following;follow.textContent=fake.textContent;follow.classList.toggle('following',fake.dataset.following==='true');return}
+  if(message){const person=window.nexoraPeople?.get(message.dataset.marketMessage);if(person)openDirectMessage(person)}
+ });
+ loadCreatorMarketplace();
+}
+async function loadCreatorMarketplace(term=''){
+ const box=$('#nxMarketGrid');if(!box)return;
+ const q=String(term||'').trim();box.innerHTML='<div class="search-hint">Finding creators…</div>';
+ let query=supabaseClient.from('profiles').select('id,username,display_name,bio,avatar_url,is_verified').order('username',{ascending:true}).limit(60);
+ if(q.length>=2){const safeQ=q.replace(/[%,()]/g,' ').trim();query=query.or('username.ilike.%'+safeQ+'%,display_name.ilike.%'+safeQ+'%')}
+ const {data:people,error}=await query;
+ if(error){box.innerHTML='<div class="search-hint">Creator directory could not load: '+safe(error.message)+'</div>';return}
+ const creators=(people||[]).filter(p=>p.id!==currentUser?.id);
+ if(!creators.length){box.innerHTML='<div class="search-hint">No creators found. Try another name.</div>';return}
+ creators.forEach(p=>window.nexoraPeople?.set(p.id,p));
+ const ids=creators.map(p=>p.id);
+ const [videoResult,followResult]=await Promise.all([
+  supabaseClient.from('videos').select('owner_id').in('owner_id',ids),
+  currentUser?supabaseClient.from('follows').select('following_id').eq('follower_id',currentUser.id).in('following_id',ids):Promise.resolve({data:[],error:null})
+ ]);
+ if(videoResult.error){box.innerHTML='<div class="search-hint">Creator video stats could not load: '+safe(videoResult.error.message)+'</div>';return}
+ const counts=new Map();(videoResult.data||[]).forEach(v=>counts.set(v.owner_id,(counts.get(v.owner_id)||0)+1));
+ const following=new Set((followResult.data||[]).map(x=>x.following_id));
+ box.innerHTML=creators.map(p=>'<article class="nx-market-card"><div class="nx-market-avatar">'+(p.avatar_url?'<img src="'+safe(p.avatar_url)+'" alt="">':safe((p.display_name||p.username||'N').slice(0,1).toUpperCase()))+'</div><div class="nx-market-copy"><b>'+safe(p.display_name||p.username||'NEXORA creator')+(p.is_verified?' <span class="verified-badge">✓</span>':'')+'</b><small>@'+safe(p.username||'member')+' · '+(counts.get(p.id)||0)+' videos</small><p>'+safe((p.bio||'NEXORA community creator').slice(0,110))+'</p></div><div class="nx-market-actions"><button type="button" class="nx-pill '+(following.has(p.id)?'active':'')+'" data-market-follow="'+safe(p.id)+'" data-following="'+(following.has(p.id)?'true':'false')+'">'+(following.has(p.id)?'Following':'Follow')+'</button><button type="button" class="nx-pill" data-market-message="'+safe(p.id)+'">Message</button></div></article>').join('');
+}
+
 function init(){
- addStoriesUI();addDiscoveryUI();addCreatorStudio();addProfileCustomization();addNotificationFilters();addVoiceNotes();addLiveModeration();patchLiveMuteCheck();
+ addStoriesUI();addDiscoveryUI();addCreatorMarketplace();addCreatorStudio();addProfileCustomization();addNotificationFilters();addVoiceNotes();addLiveModeration();patchLiveMuteCheck();
  if(currentUser){loadStories();loadCreatorStudio();loadProfileCustomization()}
  document.addEventListener('click',e=>{if(e.target.closest('[data-page="home"]'))loadStories();if(e.target.closest('[data-page="profile"]')){loadCreatorStudio();loadProfileCustomization()}});
  if(supabaseClient?.auth)supabaseClient.auth.onAuthStateChange(()=>{setTimeout(()=>{loadStories();loadCreatorStudio();loadProfileCustomization()},300)});
