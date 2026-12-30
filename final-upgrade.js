@@ -24,7 +24,7 @@ document.head.appendChild(style);
 function applySettings(){
  document.body.classList.toggle('nx-compact-mode',!!settings.compactMode);
  document.body.classList.toggle('nx-final-reduce-motion',!!settings.reduceMotion);
- document.querySelectorAll('#videoFeed video').forEach(v=>{v.preload=settings.dataSaver?'none':'metadata';if(!settings.autoplayVideos){v.autoplay=false;v.pause?.()}});
+ document.querySelectorAll('#videoFeed video').forEach(v=>{v.preload=settings.dataSaver?'none':'metadata';v.autoplay=!!settings.autoplayVideos&&!settings.dataSaver;if(v.autoplay)v.play?.().catch(()=>{});else v.pause?.();});
 }
 function showMessage(s){if(typeof toast==='function')toast(s);else console.log(s)}
 function addPanel(){
