@@ -1,0 +1,13 @@
+:root{--nx-glass-edge:rgba(173,255,211,.72);--nx-glass-glow:rgba(21,220,135,.26)}
+button{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--nx-glass-edge)!important;border-radius:15px!important;background:linear-gradient(155deg,rgba(255,255,255,.24),rgba(15,132,82,.22) 48%,rgba(3,35,24,.72))!important;color:inherit;box-shadow:0 7px 0 rgba(3,45,29,.68),0 12px 22px rgba(0,35,23,.20),inset 0 1.5px 0 rgba(255,255,255,.62),inset 0 -1px 0 rgba(5,45,29,.48),0 0 13px var(--nx-glass-glow)!important;text-shadow:0 1px 1px rgba(0,0,0,.12);transform:translateY(-2px) translateZ(0);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease,filter .28s ease!important;backdrop-filter:blur(16px) saturate(155%);-webkit-backdrop-filter:blur(16px) saturate(155%)}
+button:before{content:"";position:absolute;inset:1px 1px 48%;border-radius:inherit;pointer-events:none;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.02))}
+button:after{content:"";position:absolute;top:-80%;left:-55%;width:42%;height:260%;transform:rotate(24deg);pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transition:left .55s cubic-bezier(.2,.8,.2,1)}
+button:hover{transform:translateY(-5px) perspective(500px) rotateX(4deg);border-color:#baffd8!important;box-shadow:0 10px 0 rgba(3,45,29,.64),0 20px 30px rgba(0,35,23,.24),inset 0 1.5px 0 rgba(255,255,255,.8),0 0 24px rgba(20,235,143,.42)!important;filter:brightness(1.08)}
+button:hover:after{left:125%}button:active{transform:translateY(2px) scale(.985);box-shadow:0 2px 0 rgba(3,45,29,.7),0 4px 10px rgba(0,35,23,.18),inset 0 3px 9px rgba(0,0,0,.2)!important;transition-duration:.09s!important}
+button:focus-visible{outline:3px solid #b9f36b!important;outline-offset:3px}button:disabled{opacity:.48;filter:saturate(.55);cursor:not-allowed;transform:none}
+.nav button,.mobile-nav button,.post-actions button{border-radius:14px!important}.nav button.active,.mobile-nav button.active,.mobile-nav button.create-tab{border-color:#a9ffd0!important}
+.mobile-nav{backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%)}
+body.dark-mode button{background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(13,130,79,.23) 48%,rgba(1,15,10,.86))!important;color:#e8fff1}
+#page-videos,[data-page="videos"]{display:none!important}
+@media(hover:none){button:hover{transform:translateY(-2px)}button:active{transform:translateY(1px) scale(.985)}}
+@media(prefers-reduced-motion:reduce){button,button:before,button:after{transition:none!important;animation:none!important}}
