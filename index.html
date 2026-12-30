@@ -589,7 +589,7 @@ body.dark-mode .hero h2,body.dark-mode .hero p,body.dark-mode .hero .eyebrow{col
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const SUPABASE_URL='https://evydjprfnnsfqpkrccup.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_uGmO1m16Yh5G1CTcFML3Vw_H1xozPpm';
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let currentUser=null,authMode='signup';let notificationsChannel=null,notificationItems=[];
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2400)};
