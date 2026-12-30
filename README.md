@@ -39,3 +39,13 @@ Serve the repository root with any static web server. The project is plain HTML/
 
 ## Design principles
 Fast on mobile, readable, accessible reduced-motion support, clear navigation, and progressive enhancement. Animation must never block core tasks.
+
+
+## Final profile and install persistence update (Dec 30, 2026)
+
+- Supabase Auth is explicitly configured to persist the existing browser session and refresh it automatically. Installing NEXORA from the same browser/origin should continue using the same signed-in account; installing on a different browser/device still requires signing in.
+- Added a Profile Hub for display name, bio, theme, accent, profile link, pinned video, profile preview/share tools, profile-card download, account-data export, and post drafts.
+- Added account-synced app preferences: compact feed, reduced motion, video autoplay, and data saver.
+- Added `final-upgrade.js` to the PWA shell cache and bumped the service-worker cache version.
+- **Required database migration:** apply `supabase/migrations/202612300001_profile_persistence.sql` to the NEXORA Supabase project before using the new cloud-saved profile settings. This migration adds only profile columns and preserves existing profile rows.
+- The NEXORA Supabase project was reported as inactive during this update. Reactivate it in Supabase before applying the migration; the app cannot sync profile data while its backend is paused.
