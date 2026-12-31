@@ -5,16 +5,16 @@ const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const labels={home:['⌂','Home'],explore:['⌕','Explore'],videos:['▣','Reels'],profile:['◉','Profile']};
 function goPage(name){
  const target=$('#page-'+name);if(!target)return;
- if(name==='messages'){const old=$('#sideNav [data-page="messages"]');old?.click();return}
- if(name==='notifications'){const old=$('#sideNav [data-page="notifications"]');old?.click();return}
- if(name==='news'||name==='communities'){const old=$('#sideNav [data-page="'+name+'"]');old?.click();return}
+ if(name==='messages'){const old=$('#nxLegacyNav [data-page="messages"]');old?.click();return}
+ if(name==='notifications'){const old=$('#nxLegacyNav [data-page="notifications"]');old?.click();return}
+ if(name==='news'||name==='communities'){const old=$('#nxLegacyNav [data-page="'+name+'"]');old?.click();return}
  if(name==='videos'){all('.page').forEach(p=>p.classList.toggle('active',p===target));all('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='videos'));document.body.classList.add('video-mode');$('#pageTitle').textContent='NEXORA Reels';$('#liveLobby').hidden=true;target.classList.remove('show-live-lobby');window.scrollTo({top:0,behavior:'smooth'});return}
  const old=$('#sideNav [data-page="'+name+'"]');old?.click();
 }
 function navButton(name,label,icon){const b=document.createElement('button');b.type='button';b.dataset.page=name;b.innerHTML='<span class="mobile-nav-icon">'+icon+'</span><span>'+label+'</span>';b.addEventListener('click',()=>goPage(name));return b}
 function mountNav(){
  const mobile=$('#mobileNav');if(mobile&&!mobile.dataset.nxBuilt){mobile.dataset.nxBuilt='1';mobile.innerHTML='';mobile.append(navButton('home','Home','⌂'),navButton('explore','Explore','⌕'));const create=document.createElement('button');create.type='button';create.id='nxCreateMain';create.className='create-tab';create.innerHTML='<span class="mobile-nav-icon">＋</span><span>Create</span>';create.addEventListener('click',()=>$('#createBtn')?.click()||$('#mobileCreate')?.click());mobile.append(create,navButton('videos','Reels','▣'),navButton('profile','Profile','◉'))}
- const side=$('#sideNav');if(side&&!side.dataset.nxBuilt){side.dataset.nxBuilt='1';const keep=['home','explore','videos','profile'];side.innerHTML='';keep.forEach(n=>side.append(navButton(n,labels[n][1],labels[n][0])));const more=document.createElement('div');more.className='nx-more-nav';more.innerHTML='<div class="nx-more-label">MORE</div>';[['news','News','▤'],['communities','Communities','◈'],['messages','Messages','✉'],['notifications','Activity','♡']].forEach(([n,l,i])=>more.append(navButton(n,l,i)));side.append(more)}
+ const side=$('#sideNav');if(side&&!side.dataset.nxBuilt){side.dataset.nxBuilt='1';const legacy=side.cloneNode(true);legacy.id='nxLegacyNav';legacy.removeAttribute('class');legacy.style.display='none';side.parentNode.insertBefore(legacy,side.nextSibling);const keep=['home','explore','videos','profile'];side.innerHTML='';keep.forEach(n=>side.append(navButton(n,labels[n][1],labels[n][0])));const more=document.createElement('div');more.className='nx-more-nav';more.innerHTML='<div class="nx-more-label">MORE</div>';[['news','News','▤'],['communities','Communities','◈'],['messages','Messages','✉'],['notifications','Activity','♡']].forEach(([n,l,i])=>more.append(navButton(n,l,i)));side.append(more)}
  const create=$('#createBtn');if(create&&!create.dataset.nxBound){create.dataset.nxBound='1';create.addEventListener('click',()=>$('#modal')?.classList.add('open'))}
 }
 function bindHeader(){
