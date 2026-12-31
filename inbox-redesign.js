@@ -84,3 +84,45 @@
  observer.observe(list,{childList:true,subtree:true});
  const input=page.querySelector('#dmPeopleSearch');if(input){input.placeholder='Search people…';}
 })();
+
+
+ /* WhatsApp-inspired NEXORA messaging polish — uses the existing real DM controls. */
+ body.nx-inbox-mode{background:#050806!important;color:#f2fff7!important}
+ body.nx-inbox-mode #page-messages .section-head{justify-content:flex-start!important;margin:4px 0 18px!important}
+ body.nx-inbox-mode #page-messages .section-head h3{font-size:26px!important;letter-spacing:-.8px!important}
+ body.nx-inbox-mode .dm-secure-label{position:static!important;margin-left:auto!important;color:#59dca0!important}
+ body.nx-inbox-mode .nx-inbox-toolbar{gap:10px!important;margin-bottom:16px!important}
+ body.nx-inbox-mode .nx-inbox-create{width:auto!important;display:flex!important;align-items:center!important;gap:10px!important;padding:9px 15px 9px 9px!important;border:1px solid #ffffff1a!important;border-radius:999px!important;background:linear-gradient(145deg,#14251b,#0b130e)!important;box-shadow:0 8px 22px #0008,inset 0 1px #ffffff18!important;color:#eafff2!important}
+ body.nx-inbox-mode .nx-inbox-create .nx-inbox-create-avatar{width:43px!important;height:43px!important;margin:0!important;border-radius:50%!important;background:linear-gradient(145deg,#28d98b,#08754c)!important;color:#03190e!important;font-size:25px!important;box-shadow:0 5px 18px #00d98b33!important}
+ body.nx-inbox-mode .nx-inbox-create .nx-inbox-create-avatar:after{display:none!important}
+ body.nx-inbox-mode .nx-inbox-search{margin-left:auto!important;width:46px!important;height:46px!important;border:1px solid #ffffff1b!important;background:#111b15!important;color:#caffdf!important;font-size:25px!important;box-shadow:0 7px 20px #0008!important}
+ body.nx-inbox-mode .dm-sidebar>.search{background:#101913!important;border:1px solid #ffffff1a!important;border-radius:15px!important}
+ body.nx-inbox-mode .dm-sidebar>.search input{color:#f5fff8!important}
+ body.nx-inbox-mode .dm-list-heading{margin:17px 3px 8px!important;color:#6fe5aa!important;letter-spacing:1.4px!important}
+ body.nx-inbox-mode .dm-conversation{min-height:78px!important;padding:10px 8px!important;border-bottom:1px solid #ffffff0d!important;border-radius:15px!important;transition:background .18s ease,transform .18s ease!important}
+ body.nx-inbox-mode .dm-conversation:hover,body.nx-inbox-mode .dm-conversation.active{background:linear-gradient(100deg,#10251a,#0a110d)!important;border:1px solid #1a694455!important;transform:translateX(2px)!important}
+ body.nx-inbox-mode .dm-conversation .avatar{width:56px!important;height:56px!important;border:1px solid #42d99655!important;background:#14251b!important}
+ body.nx-inbox-mode .dm-conversation b{font-size:14px!important;font-weight:750!important}
+ body.nx-inbox-mode .dm-conversation small{font-size:12px!important;color:#9aada1!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important}
+ body.nx-inbox-mode.nx-thread-open .dm-thread{min-height:calc(100dvh - 150px)!important;padding:0 0 calc(10px + env(safe-area-inset-bottom))!important}
+ body.nx-inbox-mode .dm-thread-header{position:sticky!important;top:0!important;z-index:4!important;display:flex!important;align-items:center!important;gap:12px!important;min-height:66px!important;padding:10px 12px!important;border:1px solid #ffffff16!important;border-radius:17px!important;background:#0c1510ed!important;backdrop-filter:blur(18px)!important}
+ body.nx-inbox-mode .dm-thread-header strong{font-size:15px!important}
+ body.nx-inbox-mode .dm-messages{flex:1!important;max-height:none!important;min-height:48vh!important;padding:17px 8px!important;gap:10px!important;background-color:#070c09!important;background-image:radial-gradient(#2bd58a0b 1px,transparent 1px)!important;background-size:18px 18px!important;border-radius:18px!important}
+ body.nx-inbox-mode .dm-bubble{max-width:84%!important;padding:10px 13px!important;border:1px solid #ffffff0d!important;border-radius:16px 16px 16px 5px!important;background:linear-gradient(145deg,#17231b,#101812)!important;color:#effff5!important;box-shadow:0 5px 16px #0005!important;font-size:13px!important}
+ body.nx-inbox-mode .dm-bubble.mine{border-color:#20c77b38!important;border-radius:16px 16px 5px 16px!important;background:linear-gradient(145deg,#087b50,#075d3e)!important;color:#f5fff9!important}
+ body.nx-inbox-mode .dm-bubble time{font-size:9px!important;color:#b6d8c4!important;text-align:right!important}
+ body.nx-inbox-mode .dm-send-form{position:sticky!important;bottom:0!important;z-index:5!important;display:flex!important;align-items:center!important;gap:8px!important;padding:10px!important;margin-top:9px!important;border:1px solid #ffffff18!important;border-radius:18px!important;background:#0d1711ed!important;backdrop-filter:blur(18px)!important;box-shadow:0 8px 28px #0008!important}
+ body.nx-inbox-mode .dm-send-form input{min-height:46px!important;padding:12px 14px!important;border:1px solid #ffffff16!important;border-radius:14px!important;background:#111d15!important;color:#fff!important}
+ body.nx-inbox-mode .dm-send-form button{min-height:44px!important;padding:0 17px!important;border:1px solid #aaffd0!important;border-radius:14px!important;background:linear-gradient(145deg,#36e99b,#087a50)!important;color:#03180e!important;font-weight:900!important;box-shadow:0 5px 0 #045235,0 9px 18px #00d98b25,inset 0 1px #ffffff99!important}
+ body.nx-inbox-mode .nx-pill{border:1px solid #ffffff1c!important;border-radius:12px!important;background:#101a14!important;color:#b9f5d0!important}
+ body.nx-inbox-mode .dm-video-share{display:grid!important;gap:5px!important;max-width:260px!important;padding:14px!important;border:1px solid #35d99255!important;border-radius:14px!important;background:linear-gradient(145deg,#173a28,#0b2015)!important;color:#fff!important;text-align:left!important}
+ body.nx-inbox-mode .dm-video-share span{font-size:10px!important;color:#a7d9ba!important}
+ @media(max-width:700px){
+  body.nx-inbox-mode .app{padding:12px 12px calc(92px + env(safe-area-inset-bottom))!important}
+  body.nx-inbox-mode.nx-thread-open .app{padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+  body.nx-inbox-mode.nx-thread-open .mobile-nav{display:none!important}
+  body.nx-inbox-mode .dm-thread-header{top:0!important}
+  body.nx-inbox-mode .dm-messages{min-height:50vh!important}
+  body.nx-inbox-mode .dm-send-form{bottom:0!important}
+ }
+
