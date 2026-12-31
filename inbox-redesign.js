@@ -65,7 +65,7 @@
  const back=document.createElement('button');back.type='button';back.textContent='← Inbox';back.className='nx-pill';back.style.marginBottom='10px';back.addEventListener('click',()=>document.body.classList.remove('nx-thread-open'));
  const thread=page.querySelector('.dm-thread');thread?.insertBefore(back,thread.firstChild);
  list.addEventListener('click',e=>{if(e.target.closest('[data-open-dm]'))document.body.classList.add('nx-thread-open')});
- document.body.classList.add('nx-inbox-mode');
+ if(page.classList.contains('active'))document.body.classList.add('nx-inbox-mode');
  document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.page!=='messages')document.body.classList.remove('nx-inbox-mode','nx-thread-open');else document.body.classList.add('nx-inbox-mode')}));
  const observer=new MutationObserver(()=>{if(document.body.classList.contains('nx-inbox-mode'))document.body.classList.add('nx-inbox-mode')});
  observer.observe(list,{childList:true,subtree:true});
