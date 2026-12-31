@@ -6,6 +6,19 @@
  body.nx-inbox-mode .app{display:block!important;max-width:760px!important;padding:18px 18px 110px!important}
  body.nx-inbox-mode .sidebar,body.nx-inbox-mode .rightbar,body.nx-inbox-mode .topbar{display:none!important}
  body.nx-inbox-mode #page-messages{display:block!important;min-height:calc(100dvh - 110px)}
+ body.nx-inbox-mode #nxWorldChat{display:none!important}
+ body.nx-inbox-mode .nx-inbox-create,body.nx-inbox-mode .nx-inbox-search{appearance:none!important;-webkit-appearance:none!important;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
+ body.nx-inbox-mode .nx-inbox-create{width:100px;height:auto;padding:0!important;border-radius:0!important}
+ body.nx-inbox-mode .nx-inbox-create .nx-inbox-create-avatar{border:0!important;box-shadow:none!important}
+ body.nx-inbox-mode .nx-inbox-search{width:48px;height:48px;border-radius:50%!important;background:#202020!important;color:#fff!important}
+ body.nx-inbox-mode .nx-inbox-special{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+ body.nx-inbox-mode .nx-inbox-special .nx-inbox-symbol{border:0!important;box-shadow:none!important}
+ body.nx-inbox-mode .mobile-nav{height:78px!important;min-height:78px!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;border:0!important;border-top:1px solid #222!important;border-radius:0!important;box-shadow:0 -8px 28px #000!important;background:#050505!important;backdrop-filter:none!important}
+ body.nx-inbox-mode .mobile-nav button{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+ body.nx-inbox-mode .mobile-nav button.create-tab{background:transparent!important;color:#fff!important;border:2px solid #18c7e8!important;border-radius:16px!important;box-shadow:3px 0 #f42c78!important}
+ body.nx-inbox-mode .mobile-nav button.active{color:#fff!important}
+ body.nx-inbox-mode .mobile-nav .mobile-nav-icon{font-size:23px!important}
+
  body.nx-inbox-mode #page-messages .section-head{margin:8px 2px 24px;justify-content:center;position:relative}
  body.nx-inbox-mode #page-messages .section-head h3{font:800 27px 'DM Sans',sans-serif;color:#fff;letter-spacing:-.8px}
  body.nx-inbox-mode .dm-secure-label{position:absolute;right:0;top:5px;color:#35d78b;font-size:9px}
