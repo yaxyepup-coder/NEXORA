@@ -2,10 +2,11 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const client=()=>window.supabaseClient;
-const user=()=>window.currentUser;
-const say=m=>window.toast?.(m);
-const signIn=()=>{window.openAuth?.('signin');say('Sign in to use this feature.');};
+const bridge=()=>window.nexoraSocialBridge;
+const client=()=>bridge()?.client?.();
+const user=()=>bridge()?.user?.();
+const say=m=>bridge()?.toast?.(m);
+const signIn=()=>{bridge()?.openAuth?.('signin');say('Sign in to use this feature.');};
 const css=document.createElement('style');
 css.textContent='.nx-post-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}.nx-post-tools button{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:7px 10px;font-size:11px;font-weight:800}.nx-post-tools button.active{background:#0b9b68;color:#fff;border-color:#0b9b68}.nx-tag{color:#087b52;font-weight:800;text-decoration:none}.nx-tag:hover{text-decoration:underline}';
 document.head.appendChild(css);
@@ -54,7 +55,7 @@ document.addEventListener('click',async e=>{
  if(!user()){signIn();return}
  if(action==='edit'){
   const old=card.querySelector('.post-text')?.textContent||'',next=prompt('Edit your post',old);if(next===null)return;const body=next.trim();if(!body||body.length>5000){say('Post must contain 1–5000 characters.');return}
-  const {error}=await client().from('posts').update({body}).eq('id',id).eq('author_id',user().id);if(error){say(error.message);return}say('Post updated.');await window.loadGlobalFeed?.();
+  const {error}=await client().from('posts').update({body}).eq('id',id).eq('author_id',user().id);if(error){say(error.message);return}say('Post updated.');await bridge()?.loadFeed?.();
  }
  if(action==='delete'){
   if(!confirm('Delete this post? This cannot be undone.'))return;
